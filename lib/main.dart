@@ -11,6 +11,7 @@ import 'screens/pending_approval_screen.dart';
 import 'screens/subjects_screen.dart';
 import 'screens/teacher_home_screen.dart';
 import 'services/auth_service.dart';
+import 'services/content_repository.dart';
 
 /// Set with: flutter run --dart-define=USE_EMULATORS=true
 const bool useEmulators = bool.fromEnvironment('USE_EMULATORS');
@@ -37,7 +38,8 @@ Future<void> _connectToEmulators() async {
 
 class DeltaApp extends StatelessWidget {
   final AuthService? authService;
-  const DeltaApp({super.key, this.authService});
+  final ContentRepository? contentRepository;
+  const DeltaApp({super.key, this.authService, this.contentRepository});
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +50,10 @@ class DeltaApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         scaffoldBackgroundColor: Colors.white,
       ),
-      home: AuthGate(authService: authService),
+      home: AuthGate(
+        authService: authService,
+        contentRepository: contentRepository,
+      ),
     );
   }
 }
@@ -56,7 +61,8 @@ class DeltaApp extends StatelessWidget {
 /// Decides the first screen from the signed-in user and their role.
 class AuthGate extends StatefulWidget {
   final AuthService? authService;
-  const AuthGate({super.key, this.authService});
+  final ContentRepository? contentRepository;
+  const AuthGate({super.key, this.authService, this.contentRepository});
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -119,7 +125,7 @@ class _AuthGateState extends State<AuthGate> {
             if (profile.isPendingTeacher) {
               return PendingApprovalScreen(authService: widget.authService);
             }
-            return const SubjectsScreen();
+            return SubjectsScreen(contentRepository: widget.contentRepository);
           },
         );
       },

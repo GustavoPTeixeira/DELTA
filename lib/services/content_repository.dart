@@ -4,6 +4,9 @@ import '../models/question_model.dart';
 import '../models/subject_model.dart';
 import '../models/text_model.dart';
 
+/// There's no connection and nothing saved on the device yet.
+class ContentOfflineException implements Exception {}
+
 /// Reads the reading content (BL-08): subjects → texts → questions.
 ///
 /// Like AuthService, Firestore is passed in so tests can use a fake.
@@ -16,16 +19,24 @@ class ContentRepository {
   CollectionReference<Map<String, dynamic>> _texts(String subjectId) =>
       _firestore.collection('subjects').doc(subjectId).collection('texts');
 
+  /// Offline, a listener doesn't fail: it answers from the device's cache,
+  /// and an empty cache looks like "no content". Turn that into an error so
+  /// the screen can say "no connection" and offer a retry.
+  void _failIfOfflineAndEmpty(QuerySnapshot snapshot) {
+    if (snapshot.docs.isEmpty && snapshot.metadata.isFromCache) {
+      throw ContentOfflineException();
+    }
+  }
+
   Stream<List<SubjectModel>> watchSubjects() {
-    return _firestore
-        .collection('subjects')
-        .orderBy('order')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => SubjectModel.fromMap(doc.data(), doc.id))
-              .toList(),
-        );
+    return _firestore.collection('subjects').orderBy('order').snapshots().map((
+      snapshot,
+    ) {
+      _failIfOfflineAndEmpty(snapshot);
+      return snapshot.docs
+          .map((doc) => SubjectModel.fromMap(doc.data(), doc.id))
+          .toList();
+    });
   }
 
   /// Only published texts: the rules refuse a student query without this filter.
@@ -38,6 +49,7 @@ class ContentRepository {
         .where('status', isEqualTo: 'published')
         .snapshots()
         .map((snapshot) {
+          _failIfOfflineAndEmpty(snapshot);
           final texts = snapshot.docs
               .map((doc) => TextModel.fromMap(doc.data(), doc.id, subjectId))
               .toList();

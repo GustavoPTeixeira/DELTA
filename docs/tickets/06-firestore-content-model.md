@@ -141,8 +141,8 @@ subjects/{subjectId}/texts/{textId}/questions/{questionId}
 ### 🔨 Status: split into 5 PRs (decided 2026-11-30)
 | PR | Scope | Status |
 |---|---|---|
-| **8a** | Models (`SubjectModel`, `TextModel`, `QuestionModel` with `order`), `ContentRepository`, rules for `subjects/…/texts/…/questions`, seed `tool/seed_content.mjs` + `tool/content/` | 🧪 this PR |
-| 8b | Matérias from Firestore + Textos da matéria (credit, empty state, error) | ⬜ |
+| **8a** | Models (`SubjectModel`, `TextModel`, `QuestionModel` with `order`), `ContentRepository`, rules for `subjects/…/texts/…/questions`, seed `tool/seed_content.mjs` + `tool/content/` | ✅ #17 · released 2026-11-30 (rules deployed, content seeded in production) |
+| **8b** | Matérias from Firestore + Textos da matéria (credit, empty state, error) | 🧪 in review: TC01 ✅ TC03 ✅ TC10 ✅ TC11 ✅ (`content_screens_test`) |
 | 8c | Reading from Firestore + quiz locked until the end + "Aa" | ⬜ |
 | 8d | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | ⬜ |
 | 8e | Result (`formatNota`, review, Refazer, Próximo texto) + Continue lendo | ⬜ |
@@ -159,3 +159,5 @@ All UI is plain Material until BL-07 (working agreement).
 - Correct answers are spread across the letters: B, D, A, C, E.
 
 **Design notes:** the old top-level `texts` and `questions` collections were removed from the rules (never used by the app). `watchTexts` sorts on the device instead of using `orderBy`, because `where(status) + orderBy(order)` would need a composite index.
+
+**8b notes:** offline, a Firestore listener answers from the device's cache instead of failing, and an empty cache looks like "no content". `ContentRepository` turns "empty and from cache" into `ContentOfflineException`, so the screens show `ErrorView` with "Tentar novamente" (TC11). "N de M lidos", "Continue lendo" and the per-text chips need reading progress and come with 8c/8e. The "5 questões" chip waits until the number of questions per text is stored (the rules check 5 alternatives per question, not 5 questions per text).
