@@ -78,7 +78,7 @@ void main() {
 
       final user = UserModel.fromMap(emptyMap, 'fallback_id');
 
-      expect(user.uid, 'fallback_id');
+      expect( user.uid,'fallback_id' );
       expect(user.name, '');
       expect(user.username, '');
       expect(user.email, '');
