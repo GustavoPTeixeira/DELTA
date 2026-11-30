@@ -34,12 +34,9 @@ const profile = (uid, role) => ({
   createdAt: serverTimestamp(),
 });
 
-const question = {
-  id: 'q1',
-  statement: 'Por que há quem diga que o português do Brasil parece outra língua?',
-  options: ['Pela escrita distinta', 'Pela pronúncia distinta'],
-  correctOptionIndex: 1,
-};
+// Classes are still teacher-only (BL-11). Texts and questions moved under subjects/ in BL-08:
+// their rules are tested in content.test.js.
+const someClass = { name: 'Turma 9A' };
 
 const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
 
@@ -119,17 +116,17 @@ describe('CT04: nobody promotes themselves', () => {
 });
 
 describe('AC3: teacher-only data', () => {
-  for (const collection of ['questions', 'texts', 'classes']) {
+  for (const collection of ['classes']) {
     test(`a student cannot write to ${collection}`, async () => {
-      await assertFails(setDoc(doc(db('student'), collection, 'x'), question));
+      await assertFails(setDoc(doc(db('student'), collection, 'x'), someClass));
     });
 
     test(`a pending teacher cannot write to ${collection}`, async () => {
-      await assertFails(setDoc(doc(db('pending'), collection, 'x'), question));
+      await assertFails(setDoc(doc(db('pending'), collection, 'x'), someClass));
     });
 
     test(`an approved teacher can write to ${collection}`, async () => {
-      await assertSucceeds(setDoc(doc(db('teacher'), collection, 'x'), question));
+      await assertSucceeds(setDoc(doc(db('teacher'), collection, 'x'), someClass));
     });
   }
 

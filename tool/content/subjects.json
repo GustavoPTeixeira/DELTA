@@ -1,0 +1,10 @@
+[
+  { "id": "artes", "name": "Artes", "order": 1 },
+  { "id": "ciencias", "name": "Ciências", "order": 2 },
+  { "id": "educacao-fisica", "name": "Educação Física", "order": 3 },
+  { "id": "geografia", "name": "Geografia", "order": 4 },
+  { "id": "historia", "name": "História", "order": 5 },
+  { "id": "lingua-inglesa", "name": "Língua Inglesa", "order": 6 },
+  { "id": "lingua-portuguesa", "name": "Língua Portuguesa", "order": 7 },
+  { "id": "matematica", "name": "Matemática", "order": 8 }
+]

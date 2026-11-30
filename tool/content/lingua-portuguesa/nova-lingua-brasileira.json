@@ -1,0 +1,87 @@
+{
+  "_review": "Texto: Apêndice C do TCC (2019). Questões: Apêndice D; alternativas da questão 1 da Figura 9. Itens marcados em _review precisam da revisão da orientadora antes do piloto.",
+  "title": "Nova língua brasileira",
+  "author": "Valentina Leite",
+  "source": "Ciência Hoje das Crianças",
+  "year": 2015,
+  "sourceUrl": "http://chc.org.br/nova-lingua-brasileira/",
+  "readingTimeMin": 3,
+  "order": 1,
+  "status": "published",
+  "paragraphs": [
+    "Embora várias línguas sejam faladas no Brasil, nosso idioma oficial é o português. E você sabe qual é o idioma oficial de países como Angola, Moçambique, São Tomé e Príncipe e Portugal? Português também, ora pois! Mesmo assim, aposto que você acharia engraçado ouvir alguém falar com o sotaque típico desses lugares. Nossa pronúncia é tão distinta que há quem diga até que parece uma língua diferente. Vamos com calma. Não é. Pelo menos ainda não…",
+    "Para o linguista José Simões, da Universidade de São Paulo, ainda não se pode dizer que o português falado no Brasil é autônomo – ou seja, único daqui e só entendido por falantes brasileiros. “O português brasileiro mantém um vocabulário bem próximo ao português falado na Europa”, argumenta o especialista. “Apesar de, na hora da fala, acharmos engraçado e diferente o português de Portugal, ele ainda é bem parecido com o nosso na escrita”.",
+    "José citou alguns exemplos bem claros das diferenças entre o português falado aqui no Brasil e no país europeu. “Quem nasceu em Portugal pronuncia a palavra ‘mal’ com som de ‘l’ no final. Já no Brasil, pronunciamos com som de ‘u’, como na palavra ‘mau’, apenas distinguindo essas duas palavras na escrita”, conta.",
+    "Nós, brasileiros, também temos o hábito de pronunciar algumas vogais que nem existem nas palavras escritas. “Na palavra psicologia, tendemos a pronunciar um ‘i’ entre o ‘p’ e o ‘s’”, destaca o linguista. “Em Portugal, eles falam psicologia sem adicionar esse som de ‘i’”.",
+    "A formação da língua portuguesa falada no Brasil deve-se à mistura dos idiomas indígenas locais com os diversos dialetos trazidos pelos imigrantes desde o século 16: espanhóis, italianos, escravos vindos da África e, claro, portugueses!",
+    "“Foram principalmente os bandeirantes, soldados de Portugal mandados pela Corte em expedições que adentravam as terras brasileiras, que espalharam as influências do português arcaico, grande formador de nossa língua”, comenta José. “Um exemplo dessa influência é o ‘r’ caipira, concentrado em cidades do interior de São Paulo e de Santa Catarina”. Vai dizer que nunca ouviu alguém falar porrrrrta, enrolando a língua com muito charme?",
+    "Algumas previsões dizem que, em 200 anos, o português brasileiro poderá ser considerado uma língua independente daquela falada em Portugal. Do ponto de vista da evolução das línguas, esse é o caminho natural dos dialetos. “Ao longo dos séculos, novas línguas vão se formando a partir da influência das outras”, resume José. E você, o que acha?"
+  ],
+  "questions": [
+    {
+      "_review": "Alternativas da Figura 9 do TCC. Enunciado corrigido de 'porque' para 'por que'.",
+      "statement": "De acordo com o texto, por que há quem diga que o português falado no Brasil se parece com uma língua diferente?",
+      "options": [
+        "Pela escrita distinta das palavras.",
+        "Pela pronúncia distinta das palavras.",
+        "Pela pronúncia semelhante das palavras.",
+        "Pela escrita semelhante das palavras.",
+        "Nenhuma das anteriores."
+      ],
+      "correctOptionIndex": 1,
+      "explanation": "O texto diz: “Nossa pronúncia é tão distinta que há quem diga até que parece uma língua diferente.” A diferença está na fala, não na escrita."
+    },
+    {
+      "_review": "RASCUNHO (2026-11-30): o TCC só traz a resposta certa; as 4 alternativas erradas precisam da revisão da orientadora.",
+      "statement": "Por que ainda não se pode dizer que o português falado no Brasil é autônomo?",
+      "options": [
+        "Porque é falado da mesma forma em todo o país.",
+        "Porque os brasileiros pronunciam as palavras igual aos portugueses.",
+        "Porque a escrita do Brasil é muito diferente da de Portugal.",
+        "Porque, segundo José Simões, ele mantém um vocabulário bem próximo ao português falado na Europa.",
+        "Porque só é entendido por falantes brasileiros."
+      ],
+      "correctOptionIndex": 3,
+      "explanation": "Segundo José Simões, “o português brasileiro mantém um vocabulário bem próximo ao português falado na Europa”, e a escrita ainda é bem parecida."
+    },
+    {
+      "_review": "RASCUNHO (2026-11-30): o TCC só traz a resposta certa; as 4 alternativas erradas precisam da revisão da orientadora.",
+      "statement": "A formação da língua portuguesa falada no Brasil deve-se à mistura de quais idiomas?",
+      "options": [
+        "Dos idiomas indígenas locais com diversos dialetos trazidos pelos imigrantes desde o século 16.",
+        "Apenas do português arcaico trazido pelos bandeirantes.",
+        "Do espanhol e do italiano dos primeiros colonizadores.",
+        "Do inglês com o português de Portugal.",
+        "Somente dos idiomas indígenas locais."
+      ],
+      "correctOptionIndex": 0,
+      "explanation": "O texto explica que a nossa língua vem da “mistura dos idiomas indígenas locais com os diversos dialetos trazidos pelos imigrantes desde o século 16”."
+    },
+    {
+      "_review": "RASCUNHO (2026-11-30) + CORREÇÃO: no Apêndice D a resposta era 'Psicóloga, mal e pterodáctilo', mas só 'psicologia' é exemplo de vogal pronunciada que não existe na escrita ('mal' trata do som de l/u e 'pterodáctilo' não aparece no texto). Enunciado reescrito para pedir o exemplo do texto. Revisar com a orientadora.",
+      "statement": "No português falado no Brasil, temos o hábito de pronunciar algumas vogais que nem existem nas palavras escritas. Qual exemplo o texto dá desse caso?",
+      "options": [
+        "“mal”, dito com som de “u” no final.",
+        "“porta”, com o “r” caipira.",
+        "“psicologia”, com um “i” pronunciado entre o “p” e o “s”.",
+        "“mau”, dito com som de “l” no final.",
+        "“português”, com som de “x” no “s”."
+      ],
+      "correctOptionIndex": 2,
+      "explanation": "Na palavra psicologia, “tendemos a pronunciar um ‘i’ entre o ‘p’ e o ‘s’”, uma vogal que não existe na escrita. Os exemplos de “mal” e do “r” caipira tratam de outras diferenças."
+    },
+    {
+      "_review": "RASCUNHO (2026-11-30): o TCC só traz a resposta certa; as 4 alternativas erradas precisam da revisão da orientadora.",
+      "statement": "Do ponto de vista da evolução das línguas, qual é o caminho natural dos dialetos?",
+      "options": [
+        "Desaparecer depois de alguns séculos.",
+        "Continuar sempre iguais à língua de origem.",
+        "Voltar a ser a língua falada em Portugal.",
+        "Unir-se em uma única língua mundial.",
+        "Ao longo dos séculos, formar novas línguas a partir da influência das outras."
+      ],
+      "correctOptionIndex": 4,
+      "explanation": "José resume: “Ao longo dos séculos, novas línguas vão se formando a partir da influência das outras.”"
+    }
+  ]
+}

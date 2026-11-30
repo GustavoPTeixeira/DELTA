@@ -120,6 +120,10 @@ firebase emulators:start --project delta-eae4d
 # Terminal 2: cria os usuários de teste (apaga os dados anteriores do emulador)
 dart run tool/seed_emulator.dart
 
+# Terminal 2: cria o conteúdo de leitura (matérias, texto e questões de tool/content/)
+npm --prefix tool install   # só na primeira vez
+node tool/seed_content.mjs --emulator
+
 # Terminal 2: roda o app conectado aos emuladores
 flutter run -d chrome --dart-define=USE_EMULATORS=true
 ```

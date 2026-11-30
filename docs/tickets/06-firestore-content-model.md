@@ -135,3 +135,27 @@ subjects/{subjectId}/texts/{textId}/questions/{questionId}
 - [ ] Screenshot of the structure in the Firestore Console after the seed
 - [ ] Record of the question review with the advisor (wrong alternatives and question 4)
 - [ ] Confirmation of the test environment (Android/Emulator/Windows/Web)
+
+---
+
+### 🔨 Status: split into 5 PRs (decided 2026-11-30)
+| PR | Scope | Status |
+|---|---|---|
+| **8a** | Models (`SubjectModel`, `TextModel`, `QuestionModel` with `order`), `ContentRepository`, rules for `subjects/…/texts/…/questions`, seed `tool/seed_content.mjs` + `tool/content/` | 🧪 this PR |
+| 8b | Matérias from Firestore + Textos da matéria (credit, empty state, error) | ⬜ |
+| 8c | Reading from Firestore + quiz locked until the end + "Aa" | ⬜ |
+| 8d | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | ⬜ |
+| 8e | Result (`formatNota`, review, Refazer, Próximo texto) + Continue lendo | ⬜ |
+
+All UI is plain Material until BL-07 (working agreement).
+
+**8a results:** TC12 ✅ and TC13 ✅ (`firestore_tests/content.test.js`, 15 tests); 12 new Dart tests (models + repository on the fake Firestore). The seed was run twice on the emulators and the content was read back as a student through the rules: 8 subjects, 1 published text with 7 paragraphs and the full credit, 5 questions × 5 alternatives.
+
+**Content for the advisor's review** (`tool/content/lingua-portuguesa/nova-lingua-brasileira.json`, see the `_review` notes):
+- The text is identical to Appendix C (checked word by word, ignoring line breaks).
+- Question 1: alternatives from Figure 9; statement corrected from "porque" to "por que".
+- Questions 2, 3 and 5: the 4 wrong alternatives are a **draft** written on 2026-11-30.
+- Question 4: **the answer in Appendix D was wrong** ("Psicóloga, mal e pterodáctilo"); only *psicologia* is an example of a vowel pronounced but not written. The statement now asks for the example given in the text. Draft alternatives.
+- Correct answers are spread across the letters: B, D, A, C, E.
+
+**Design notes:** the old top-level `texts` and `questions` collections were removed from the rules (never used by the app). `watchTexts` sorts on the device instead of using `orderBy`, because `where(status) + orderBy(order)` would need a composite index.

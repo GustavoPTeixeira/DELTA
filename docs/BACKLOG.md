@@ -83,6 +83,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
+| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI. Split into 5 PRs: 8a data layer (in review), 8b–8e screens | Story | 8 | 2 | BL-02 ✅ | [06](tickets/06-firestore-content-model.md) | DEL-12 |
 
 ## 🧪 In QA
 
@@ -93,7 +94,6 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI | Story | 8 | 2 | BL-02 ✅ | [06](tickets/06-firestore-content-model.md) | DEL-12 |
 | BL-09 | Save attempts, points and student progress (gamification), plain Material UI | Story | 8 | 2 | BL-08 | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 
 ## 🗂️ Backlog

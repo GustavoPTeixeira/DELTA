@@ -33,16 +33,16 @@ service cloud.firestore {
     //   - nome_usuario: string - Legacy username
     //   - email: string - Legacy email
     //
-    // Collection: questions (Teacher-managed question bank)
-    // Document ID: {questionId}
-    // Fields:
-    //   - id: string (required, 1..100 chars)
-    //   - statement: string (required, 1..5000 chars)
-    //   - options: list of strings (required, 2..10 items)
-    //   - correctOptionIndex: int (required, >= 0)
-    //   - explanation: string (optional, 0..3000 chars)
+    // Reading content (BL-08), written only by approved teachers:
+    //   subjects/{subjectId}                    name, order
+    //   subjects/{subjectId}/texts/{textId}     title, body, author, source (required),
+    //                                           year, sourceUrl, readingTimeMin, order,
+    //                                           status ('draft' | 'published'), createdAt, createdBy
+    //   .../texts/{textId}/questions/{qId}      order, statement, options (exactly 5),
+    //                                           correctOptionIndex (0..4), explanation (optional)
+    //   Students only see published texts and their questions.
     //
-    // Collection: texts / classes (Teacher-managed educational resources)
+    // Collection: classes (Teacher-managed, BL-11)
     //   - Read access: authenticated users (students & teachers)
     //   - Write access: restricted strictly to users with role == 'teacher'
     //
@@ -149,17 +149,42 @@ service cloud.firestore {
              (!('role' in request.resource.data) || request.resource.data.role in ['student', 'teacher_pending', 'teacher']);
     }
 
-    // Validate QuestionModel document created/updated by a teacher
+    // BL-08: a subject card
+    function isValidSubject() {
+      return hasOnlyAllowedFields(['name', 'order']) &&
+             validStringLength('name', 1, 60) &&
+             request.resource.data.order is int;
+    }
+
+    // BL-08: every text credits its author and source (TCC methodology)
+    function isValidText() {
+      return hasOnlyAllowedFields(['title', 'body', 'author', 'source', 'year', 'sourceUrl',
+                                   'readingTimeMin', 'order', 'status', 'createdAt', 'createdBy']) &&
+             hasRequiredFields(['title', 'body', 'author', 'source', 'order', 'status']) &&
+             validStringLength('title', 1, 200) &&
+             validStringLength('body', 1, 50000) &&
+             validStringLength('author', 1, 200) &&
+             validStringLength('source', 1, 200) &&
+             request.resource.data.order is int &&
+             request.resource.data.status in ['draft', 'published'];
+    }
+
+    // BL-08 / RF5: 5 objective alternatives, exactly one correct (index 0..4 = A..E)
     function isValidQuestion() {
-      return hasOnlyAllowedFields(['id', 'statement', 'options', 'correctOptionIndex', 'explanation']) &&
-             hasRequiredFields(['id', 'statement', 'options', 'correctOptionIndex']) &&
-             validStringLength('id', 1, 100) &&
+      return hasOnlyAllowedFields(['order', 'statement', 'options', 'correctOptionIndex', 'explanation']) &&
+             hasRequiredFields(['order', 'statement', 'options', 'correctOptionIndex']) &&
+             request.resource.data.order is int &&
              validStringLength('statement', 1, 5000) &&
-             isValidList(request.resource.data.options, 2, 10) &&
+             isValidList(request.resource.data.options, 5, 5) &&
              request.resource.data.correctOptionIndex is int &&
              request.resource.data.correctOptionIndex >= 0 &&
-             request.resource.data.correctOptionIndex < request.resource.data.options.size() &&
+             request.resource.data.correctOptionIndex <= 4 &&
              isValidOptionalString('explanation', 0, 3000);
+    }
+
+    // BL-08: questions are visible to students only when their text is published
+    function isPublishedText(subjectId, textId) {
+      return get(/databases/$(database)/documents/subjects/$(subjectId)/texts/$(textId)).data.status == 'published';
     }
 
     // ===============================================================
@@ -220,18 +245,25 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Teacher-managed question bank (AC3: only teachers can create/update/delete)
-    match /questions/{questionId} {
+    // Reading content (BL-08): subjects → texts → questions
+    match /subjects/{subjectId} {
       allow read: if isAuthenticated();
-      allow create: if isTeacher() && isValidQuestion();
-      allow update: if isTeacher() && isValidQuestion();
+      allow create, update: if isTeacher() && isValidSubject();
       allow delete: if isTeacher();
-    }
 
-    // Teacher-managed reading texts (AC3: only teachers can write)
-    match /texts/{textId} {
-      allow read: if isAuthenticated();
-      allow write: if isTeacher();
+      match /texts/{textId} {
+        // Students only see published texts, so a student's list query must
+        // ask for status == 'published' or it's refused as a whole.
+        allow read: if isTeacher() || (isAuthenticated() && resource.data.status == 'published');
+        allow create, update: if isTeacher() && isValidText();
+        allow delete: if isTeacher();
+
+        match /questions/{questionId} {
+          allow read: if isTeacher() || (isAuthenticated() && isPublishedText(subjectId, textId));
+          allow create, update: if isTeacher() && isValidQuestion();
+          allow delete: if isTeacher();
+        }
+      }
     }
 
     // Teacher-managed classes/turmas (AC3: only teachers can write)
