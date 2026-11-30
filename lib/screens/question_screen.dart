@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/question_model.dart';
 
 class QuestionScreen extends StatefulWidget {
@@ -23,7 +24,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
   int _score = 0;
 
   @override
-  void initState(){
+  void initState() {
     super.initState();
     _questions = widget.questions ?? _defaultQuestions;
   }
@@ -31,8 +32,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
   static const List<QuestionModel> _defaultQuestions = [
     QuestionModel(
       id: 'q1',
-      statement:
-          'De acordo com o texto lido, além do Brasil e de Portugal, em quais outros países o português também é idioma oficial?',
+      statement: 'De acordo com o texto lido, além do Brasil e de Portugal, em quais outros países o português também é idioma oficial?',
       options: [
         'México, Argentina e Chile',
         'Angola, Moçambique e São Tomé e Príncipe',
@@ -40,13 +40,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
         'África do Sul, Egito e Nigéria',
       ],
       correctOptionIndex: 1,
-      explanation:
-          'O texto cita explicitamente: "E você sabe qual é o idioma oficial de países como Angola, Moçambique, São Tomé e Príncipe e Portugal? Português também, ora pois!".',
+      explanation: 'O texto cita explicitamente: "E você sabe qual é o idioma oficial de países como Angola, Moçambique, São Tomé e Príncipe e Portugal? Português também, ora pois!".',
     ),
     QuestionModel(
       id: 'q2',
-      statement:
-          'Segundo o linguista José Simões citado no texto, o português falado no Brasil:',
+      statement: 'Segundo o linguista José Simões citado no texto, o português falado no Brasil:',
       options: [
         'Já se tornou um idioma totalmente autônomo e independente do português europeu.',
         'Deixou de ser o idioma oficial devido a outras línguas faladas na região.',
@@ -54,13 +52,11 @@ class _QuestionScreenState extends State<QuestionScreen> {
         'Não pode mais ser compreendido por pessoas naturais de Portugal.',
       ],
       correctOptionIndex: 2,
-      explanation:
-          'Segundo o especialista: "O português brasileiro mantém um vocabulário bem próximo ao português falado na Europa".',
+      explanation: 'Segundo o especialista: "O português brasileiro mantém um vocabulário bem próximo ao português falado na Europa".',
     ),
     QuestionModel(
       id: 'q3',
-      statement:
-          'Qual é a principal constatação do texto a respeito das semelhanças e diferenças entre o português do Brasil e o de Portugal?',
+      statement: 'Qual é a principal constatação do texto a respeito das semelhanças e diferenças entre o português do Brasil e o de Portugal?',
       options: [
         'A pronúncia e o sotaque são distintos na fala, mas a língua escrita ainda é bastante parecida.',
         'A escrita é completamente incompatível, embora a fala soe idêntica.',
@@ -68,26 +64,26 @@ class _QuestionScreenState extends State<QuestionScreen> {
         'O português do Brasil foi substituído por dialetos regionais exclusivos.',
       ],
       correctOptionIndex: 0,
-      explanation:
-          'O texto destaca que, apesar da diferença na pronúncia ao falar, na escrita os idiomas ainda são muito parecidos.',
+      explanation: 'O texto destaca que, apesar da diferença na pronúncia ao falar, na escrita os idiomas ainda são muito parecidos.',
     ),
   ];
 
-  void _confirmAnswer(){
-    if(_selectedOptionIndex == null || _isAnswered) return;
+  void _confirmAnswer() {
+    if (_selectedOptionIndex == null || _isAnswered) return;
 
     final currentQuestion = _questions[_currentIndex];
-    final isCorrect = _selectedOptionIndex == currentQuestion.correctOptionIndex;
+    final isCorrect =
+        _selectedOptionIndex == currentQuestion.correctOptionIndex;
 
-    setState((){
+    setState(() {
       _isAnswered = true;
-      if(isCorrect){
+      if (isCorrect) {
         _score++;
       }
     });
   }
 
-   void _nextQuestion() {
+  void _nextQuestion() {
     if (_currentIndex < _questions.length - 1) {
       setState(() {
         _currentIndex++;
@@ -108,7 +104,7 @@ class _QuestionScreenState extends State<QuestionScreen> {
     });
   }
 
-  void _showResultsDialog(){
+  void _showResultsDialog() {
     final total = _questions.length;
     final percentage = ((_score / total) * 100).round();
 
@@ -117,24 +113,31 @@ class _QuestionScreenState extends State<QuestionScreen> {
       barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Text(
             'Resultado do Questionário',
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.bold)
+            style: TextStyle(fontWeight: FontWeight.bold),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                percentage >= 60 ? Icons.check_circle_outline : Icons.help_outline,
+                percentage >= 60
+                    ? Icons.check_circle_outline
+                    : Icons.help_outline,
                 size: 64,
                 color: percentage >= 60 ? Colors.green : Colors.orange,
               ),
               const SizedBox(height: 16),
               Text(
                 'Você acertou $_score de $total questões!',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
@@ -142,24 +145,26 @@ class _QuestionScreenState extends State<QuestionScreen> {
                 'Aproveitamento: $percentage%',
                 style: TextStyle(
                   fontSize: 16,
-                  color: percentage >= 60 ? Colors.green[800] : Colors.orange[800],
+                  color: percentage >= 60
+                      ? Colors.green[800]
+                      : Colors.orange[800],
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
                 percentage >= 60
-                  ? 'Excelente trabalho! Você demonstrou ótima compreensão do conteúdo.'
-                  : 'Bom esforço! Que tal revisar o texto e tentar novamente?',
+                    ? 'Excelente trabalho! Você demonstrou ótima compreensão do conteúdo.'
+                    : 'Bom esforço! Que tal revisar o texto e tentar novamente?',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.black87), 
+                style: const TextStyle(color: Colors.black87),
               ),
             ],
           ),
           actionsAlignment: MainAxisAlignment.spaceEvenly,
           actions: [
             TextButton(
-              onPressed: (){
+              onPressed: () {
                 Navigator.of(context).pop();
                 _restartQuiz();
               },
@@ -168,9 +173,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black87,
-                foregroundColor: Colors.white
+                foregroundColor: Colors.white,
               ),
-              onPressed: (){
+              onPressed: () {
                 Navigator.of(context).pop();
                 Navigator.of(context).pop();
               },
@@ -181,7 +186,8 @@ class _QuestionScreenState extends State<QuestionScreen> {
       },
     );
   }
-    @override
+
+  @override
   Widget build(BuildContext context) {
     if (_questions.isEmpty) {
       return Scaffold(
@@ -230,14 +236,20 @@ class _QuestionScreenState extends State<QuestionScreen> {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.grey[200],
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           'Pontos: $_score',
-                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -264,12 +276,15 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                                    // Lista de alternativas (A, B, C, D) com cores dinâmicas
+                  // Lista de alternativas (A, B, C, D) com cores dinâmicas
                   ...List.generate(currentQuestion.options.length, (index) {
                     final optionText = currentQuestion.options[index];
-                    final optionLetter = index < letters.length ? letters[index] : '${index + 1}';
+                    final optionLetter = index < letters.length
+                        ? letters[index]
+                        : '${index + 1}';
                     final isSelected = _selectedOptionIndex == index;
-                    final isCorrect = index == currentQuestion.correctOptionIndex;
+                    final isCorrect =
+                        index == currentQuestion.correctOptionIndex;
 
                     Color borderColor = Colors.grey[300]!;
                     Color backgroundColor = Colors.white;
@@ -280,11 +295,17 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       if (isCorrect) {
                         borderColor = Colors.green;
                         backgroundColor = Colors.green.withValues(alpha: 0.08);
-                        trailingIcon = const Icon(Icons.check_circle, color: Colors.green);
+                        trailingIcon = const Icon(
+                          Icons.check_circle,
+                          color: Colors.green,
+                        );
                       } else if (isSelected) {
                         borderColor = Colors.red;
                         backgroundColor = Colors.red.withValues(alpha: 0.08);
-                        trailingIcon = const Icon(Icons.cancel, color: Colors.red);
+                        trailingIcon = const Icon(
+                          Icons.cancel,
+                          color: Colors.red,
+                        );
                       }
                     } else if (isSelected) {
                       borderColor = Colors.black87;
@@ -303,13 +324,18 @@ class _QuestionScreenState extends State<QuestionScreen> {
                               },
                         borderRadius: BorderRadius.circular(8),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: backgroundColor,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: borderColor,
-                              width: isSelected || (_isAnswered && isCorrect) ? 2 : 1,
+                              width: isSelected || (_isAnswered && isCorrect)
+                                  ? 2
+                                  : 1,
                             ),
                           ),
                           child: Row(
@@ -319,14 +345,18 @@ class _QuestionScreenState extends State<QuestionScreen> {
                                 height: 32,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: isSelected ? Colors.black87 : Colors.grey[200],
+                                  color: isSelected
+                                      ? Colors.black87
+                                      : Colors.grey[200],
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text(
                                   optionLetter,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: isSelected ? Colors.white : Colors.black87,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.black87,
                                   ),
                                 ),
                               ),
@@ -360,17 +390,27 @@ class _QuestionScreenState extends State<QuestionScreen> {
                       decoration: BoxDecoration(
                         color: Colors.blue.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.blue.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: Colors.blue.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline, color: Colors.blue, size: 20),
+                          const Icon(
+                            Icons.info_outline,
+                            color: Colors.blue,
+                            size: 20,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               currentQuestion.explanation!,
-                              style: const TextStyle(fontSize: 14, color: Colors.black87, height: 1.4),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Colors.black87,
+                                height: 1.4,
+                              ),
                             ),
                           ),
                         ],
@@ -406,7 +446,9 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   foregroundColor: (_selectedOptionIndex != null || _isAnswered)
                       ? Colors.white
                       : Colors.black,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onPressed: (_selectedOptionIndex != null || _isAnswered)
                     ? () {
@@ -421,9 +463,12 @@ class _QuestionScreenState extends State<QuestionScreen> {
                   !_isAnswered
                       ? 'CONFIRMAR RESPOSTA'
                       : (_currentIndex < _questions.length - 1
-                          ? 'PRÓXIMA QUESTÃO'
-                          : 'FINALIZAR QUESTIONÁRIO'),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            ? 'PRÓXIMA QUESTÃO'
+                            : 'FINALIZAR QUESTIONÁRIO'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
               ),
             ),

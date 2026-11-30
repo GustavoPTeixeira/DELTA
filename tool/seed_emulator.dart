@@ -17,9 +17,24 @@ const password = 'delta123';
 typedef TestUser = ({String name, String username, String email, String role});
 
 const List<TestUser> testUsers = [
-  (name: 'Aluno Teste', username: 'aluno', email: 'aluno@delta.test', role: 'student'),
-  (name: 'Professor Pendente', username: 'pendente', email: 'pendente@delta.test', role: 'teacher_pending'),
-  (name: 'Professor Teste', username: 'professor', email: 'professor@delta.test', role: 'teacher'),
+  (
+    name: 'Aluno Teste',
+    username: 'aluno',
+    email: 'aluno@delta.test',
+    role: 'student',
+  ),
+  (
+    name: 'Professor Pendente',
+    username: 'pendente',
+    email: 'pendente@delta.test',
+    role: 'teacher_pending',
+  ),
+  (
+    name: 'Professor Teste',
+    username: 'professor',
+    email: 'professor@delta.test',
+    role: 'teacher',
+  ),
 ];
 
 Future<void> main() async {
@@ -29,13 +44,17 @@ Future<void> main() async {
     for (final user in testUsers) {
       final uid = await _createAuthUser(client, user.email);
       await _writeProfile(client, uid, user);
-      stdout.writeln('✓ ${user.role.padRight(16)} ${user.username.padRight(10)} ${user.email}');
+      stdout.writeln(
+        '✓ ${user.role.padRight(16)} ${user.username.padRight(10)} ${user.email}',
+      );
     }
     stdout.writeln('\nPassword for every user: $password');
     stdout.writeln('Emulator UI: http://localhost:4000');
   } on SocketException {
-    stderr.writeln('Could not reach the emulators. Start them first:\n'
-        '  firebase emulators:start --project $projectId');
+    stderr.writeln(
+      'Could not reach the emulators. Start them first:\n'
+      '  firebase emulators:start --project $projectId',
+    );
     exitCode = 1;
   } finally {
     client.close();
@@ -44,9 +63,16 @@ Future<void> main() async {
 
 /// Deletes every account and document, so the script can run again.
 Future<void> _clearEmulators(HttpClient client) async {
-  await _send(client, 'DELETE', '$authHost/emulator/v1/projects/$projectId/accounts');
-  await _send(client, 'DELETE',
-      '$firestoreHost/emulator/v1/projects/$projectId/databases/(default)/documents');
+  await _send(
+    client,
+    'DELETE',
+    '$authHost/emulator/v1/projects/$projectId/accounts',
+  );
+  await _send(
+    client,
+    'DELETE',
+    '$firestoreHost/emulator/v1/projects/$projectId/databases/(default)/documents',
+  );
 }
 
 /// Creates the login in the Auth emulator and returns its uid.
@@ -89,7 +115,9 @@ Future<void> _writeProfile(HttpClient client, String uid, TestUser user) async {
         'username': {'stringValue': user.username},
         'email': {'stringValue': user.email},
         'role': {'stringValue': user.role},
-        'createdAt': {'timestampValue': DateTime.now().toUtc().toIso8601String()},
+        'createdAt': {
+          'timestampValue': DateTime.now().toUtc().toIso8601String(),
+        },
       },
     },
   );

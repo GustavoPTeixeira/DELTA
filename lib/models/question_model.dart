@@ -13,7 +13,7 @@ class QuestionModel {
     this.explanation,
   });
 
-  Map<String, dynamic> toMap(){
+  Map<String, dynamic> toMap() {
     return {
       'id': id,
       'statement': statement,
@@ -23,7 +23,7 @@ class QuestionModel {
     };
   }
 
-  factory QuestionModel.fromMap(Map<String, dynamic> map, String documentId){
+  factory QuestionModel.fromMap(Map<String, dynamic> map, String documentId) {
     return QuestionModel(
       id: documentId,
       statement: map['statement'] as String? ?? '',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 
@@ -8,6 +9,7 @@ class RegisterScreen extends StatefulWidget {
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
+
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
   late final AuthService _authService = widget.authService ?? AuthService();
@@ -56,10 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } on AuthException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(e.message), backgroundColor: Colors.red),
       );
     } catch (e) {
       if (!mounted) return;
@@ -82,7 +81,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Novo Cadastro', style: TextStyle(color: Colors.black)),
+        title: const Text(
+          'Novo Cadastro',
+          style: TextStyle(color: Colors.black),
+        ),
         backgroundColor: Colors.white,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.black),
@@ -181,7 +183,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.grey[300],
-                  padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 40,
+                    vertical: 15,
+                  ),
                 ),
                 onPressed: _isLoading ? null : _handleRegister,
                 child: _isLoading
@@ -193,7 +198,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color: Colors.black,
                         ),
                       )
-                    : const Text('REGISTRAR', style: TextStyle(color: Colors.black)),
+                    : const Text(
+                        'REGISTRAR',
+                        style: TextStyle(color: Colors.black),
+                      ),
               ),
             ],
           ),

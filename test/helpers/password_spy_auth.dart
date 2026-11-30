@@ -20,6 +20,9 @@ class PasswordSpyAuth extends MockFirebaseAuth {
     required String password,
   }) {
     lastPassword = password;
-    return super.createUserWithEmailAndPassword(email: email, password: password);
+    return super.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
   }
 }

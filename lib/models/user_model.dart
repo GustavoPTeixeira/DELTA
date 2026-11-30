@@ -40,7 +40,7 @@ class UserModel {
   bool get isTeacher => role == UserRole.teacher;
   bool get isPendingTeacher => role == UserRole.teacherPending;
 
-   UserModel copyWith({
+  UserModel copyWith({
     String? uid,
     String? name,
     String? username,
@@ -66,8 +66,8 @@ class UserModel {
       'email': email,
       'role': role.value,
       'createdAt': createdAt != null
-        ? Timestamp.fromDate(createdAt!)
-        : FieldValue.serverTimestamp(),
+          ? Timestamp.fromDate(createdAt!)
+          : FieldValue.serverTimestamp(),
     };
   }
 
@@ -76,17 +76,17 @@ class UserModel {
     if (map['createdAt'] != null) {
       if (map['createdAt'] is Timestamp) {
         parsedDate = (map['createdAt'] as Timestamp).toDate();
+      }
     }
-  }
 
-  return UserModel(
-    uid: documentId,
-    name: map['name'] ?? '',
-    username: map['username'] as String? ?? '',
-    email: map['email'] as String? ?? '',
-    role: UserRole.fromString(map['role'] as String?),
-    // Stays null when the field is missing (legacy users): the profile shows "Não informada".
-    createdAt: parsedDate,
-  );
-}
+    return UserModel(
+      uid: documentId,
+      name: map['name'] ?? '',
+      username: map['username'] as String? ?? '',
+      email: map['email'] as String? ?? '',
+      role: UserRole.fromString(map['role'] as String?),
+      // Stays null when the field is missing (legacy users): the profile shows "Não informada".
+      createdAt: parsedDate,
+    );
+  }
 }
