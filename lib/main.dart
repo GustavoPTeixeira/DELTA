@@ -12,6 +12,7 @@ import 'screens/subjects_screen.dart';
 import 'screens/teacher_home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/content_repository.dart';
+import 'services/reading_store.dart';
 
 /// Set with: flutter run --dart-define=USE_EMULATORS=true
 const bool useEmulators = bool.fromEnvironment('USE_EMULATORS');
@@ -125,7 +126,10 @@ class _AuthGateState extends State<AuthGate> {
             if (profile.isPendingTeacher) {
               return PendingApprovalScreen(authService: widget.authService);
             }
-            return SubjectsScreen(contentRepository: widget.contentRepository);
+            return SubjectsScreen(
+              contentRepository: widget.contentRepository,
+              readingStore: ReadingStore(userId: profile.uid),
+            );
           },
         );
       },
