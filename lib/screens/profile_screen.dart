@@ -78,7 +78,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Erro ao carregar perfil: $e';
+        _errorMessage = 'Não foi possível carregar seu perfil. Tente novamente.';
       });
     }
   }
@@ -126,7 +126,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro ao salvar alterações: $e'),
+          content: const Text('Não foi possível salvar as alterações. Tente novamente.'),
           backgroundColor: Colors.red,
         ),
       );

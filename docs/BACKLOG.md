@@ -56,7 +56,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 **Phase 1 · Make what exists correct**
 - [x] **BL-05:** app connects with `--dart-define=USE_EMULATORS=true` · seed script `tool/seed_emulator.dart` · VS Code launch configs · README section · `delta-dev` postponed to BL-14
-- [ ] **BL-01:** `invalid-credentials` → `invalid-credential` · stop trimming passwords · delete the Auth user if the profile write fails · no fake `createdAt` · pt-BR messages and one generic login error
+- [x] **BL-01:** `invalid-credentials` → `invalid-credential` · stop trimming passwords · delete the Auth user if the profile write fails · no fake `createdAt` · pt-BR messages and one generic login error
 - [ ] **BL-02:** close the unauthenticated `list` on `users` · atomic `usernames/{username}` + migration · ❓ username login: Cloud Function (Blaze plan) or e-mail only (free)
 - [ ] **BL-03:** CI runs `flutter analyze` + `flutter test` on every PR · rename the package to `delta_app`
 
@@ -88,13 +88,12 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-05 | Local Emulator Suite: app connection, seed script, launch configs, README. `delta-dev` postponed to BL-14 (2026-11-27). TC03 ✅; TC01 and TC04 not run | Chore | 3 | 1 | — | [10](tickets/10-dev-environment-emulators.md) | — |
+| BL-01 | Fix bugs in the sign-up, login and profile flows: error codes, password trim, orphaned accounts, fake `createdAt`, pt-BR messages. 12 new tests (39 total); manual evidence pending | Bug | 3 | 1 | BL-05 | [01](tickets/01-fix-auth-bugs.md) | DEL-17 |
 
 ## 📋 Ready — Phase 1
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-01 | Fix bugs in the sign-up, login and profile flows (sign-up race and profile error moved to BL-19) | Bug | 3 | 1 | BL-05 | [01](tickets/01-fix-auth-bugs.md) | DEL-17 |
 | BL-02 | Harden Firestore rules and guarantee unique usernames (teacher_pending done in BL-19) | Story | 5 | 1 | BL-01 | [02](tickets/02-security-rules-hardening.md) | DEL-18 |
 | BL-03 | CI pipeline and rename the package to delta_app | Chore | 2 | 1 | — | [03](tickets/03-ci-and-package-rename.md) | DEL-16 |
 
@@ -126,6 +125,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | PR | Merged into | Was (Jira) |
 |---|---|---|---|---|
+| BL-05 | Local Emulator Suite: app connection, seed script, launch configs, README (`delta-dev` postponed to BL-14; TC01 and TC04 not run) | #11 | `main` (2026-11-27) | — |
 | BL-00 | Repo housekeeping: PRs straight into `main`, merged branches deleted, `docs/` versioned | #10 | `main` (2026-11-27) | — |
 | BL-19 | Finish the teacher role: pending approval, sign-up race, docs, tests (rules deployed 2026-11-08, TC08 passed 2026-11-27) | #9 | `main` (2026-11-27) | DEL-4 |
 | — | User profile screen (RF3) | #3 | `main` | — |
