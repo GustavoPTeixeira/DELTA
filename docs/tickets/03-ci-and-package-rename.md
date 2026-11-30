@@ -65,3 +65,22 @@ Today `.github/` only has templates, so nothing stops a PR with broken tests fro
 - [ ] Screenshots of the red check (TC01) and the green check (TC03) on GitHub
 - [ ] Screenshot of the protection rules on the `main` branch
 - [ ] Confirmation that the app runs after the rename (Android/Emulator/Windows/Web)
+
+---
+
+### ✅ Status (2026-11-30)
+Delivered in PR #14 as three commits: the package rename, a formatting-only commit (`219d0c4`, listed in `.git-blame-ignore-revs`) and the CI workflow.
+
+**Beyond the original scope:** a second CI job runs the 42 Firestore rules tests on the emulator, and `.vscode/settings.json` formats Dart files on save. The README clone steps were also wrong (`delta_app` → `DELTA`) and were fixed.
+
+**Kept for BL-14:** platform names (Android `applicationId`, web title, window titles) still say `flutter_application_1`, because changing the `applicationId` would break the Android app's Firebase registration.
+
+| ID | Status | How |
+|---|---|---|
+| **TC01** | ✅ | Throwaway PR #15: a false `expect` failed at "Run flutter test"; merge blocked |
+| **TC02** | ✅ | PR #15: a badly formatted line failed at "Check formatting"; merge blocked |
+| **TC03** | ✅ | PR #14 and `main`: both jobs green (1 min 32 s and 58 s) |
+| **TC04** | ✅ | No `flutter_application_1` in `lib/` or `test/` |
+| **TC05** | ⚠️ | `flutter build web` compiles; a manual `flutter run` wasn't done |
+
+**Branch protection on `main`:** both checks ("Format, analyze and test" and "Firestore rules (emulator)") are required, admins included; no review required (solo project).
