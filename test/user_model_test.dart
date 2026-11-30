@@ -23,49 +23,55 @@ void main() {
       expect(user.createdAt, now);
     });
 
-    test('should serialize UserModel to Map correctly including role (toMap)', () {
-      final fixedDate = DateTime(2026, 10, 20, 10, 0);
-      final user = UserModel(
-        uid: 'user456',
-        name: 'Maria Silva',
-        username: 'mariasilva',
-        email: 'maria@delta.edu',
-        role: UserRole.teacher,
-        createdAt: fixedDate,
-      );
+    test(
+      'should serialize UserModel to Map correctly including role (toMap)',
+      () {
+        final fixedDate = DateTime(2026, 10, 20, 10, 0);
+        final user = UserModel(
+          uid: 'user456',
+          name: 'Maria Silva',
+          username: 'mariasilva',
+          email: 'maria@delta.edu',
+          role: UserRole.teacher,
+          createdAt: fixedDate,
+        );
 
-      final map = user.toMap();
+        final map = user.toMap();
 
-      expect(map['uid'], 'user456');
-      expect(map['name'], 'Maria Silva');
-      expect(map['username'], 'mariasilva');
-      expect(map['email'], 'maria@delta.edu');
-      expect(map['role'], 'teacher');
-      expect(map['createdAt'], isA<Timestamp>());
-    });
+        expect(map['uid'], 'user456');
+        expect(map['name'], 'Maria Silva');
+        expect(map['username'], 'mariasilva');
+        expect(map['email'], 'maria@delta.edu');
+        expect(map['role'], 'teacher');
+        expect(map['createdAt'], isA<Timestamp>());
+      },
+    );
 
-    test('should deserialize Firestore Map to UserModel correctly (fromMap)', () {
-      final now = DateTime(2026, 9, 15);
-      final map = {
-        'name': 'John Doe',
-        'username': 'johndoe',
-        'email': 'john@delta.edu',
-        'role': 'teacher',
-        'createdAt': Timestamp.fromDate(now),
-      };
+    test(
+      'should deserialize Firestore Map to UserModel correctly (fromMap)',
+      () {
+        final now = DateTime(2026, 9, 15);
+        final map = {
+          'name': 'John Doe',
+          'username': 'johndoe',
+          'email': 'john@delta.edu',
+          'role': 'teacher',
+          'createdAt': Timestamp.fromDate(now),
+        };
 
-      final user = UserModel.fromMap(map, 'doc_abc_789');
+        final user = UserModel.fromMap(map, 'doc_abc_789');
 
-      expect(user.uid, 'doc_abc_789');
-      expect(user.name, 'John Doe');
-      expect(user.username, 'johndoe');
-      expect(user.email, 'john@delta.edu');
-      expect(user.role, UserRole.teacher);
-      expect(user.isTeacher, isTrue);
-      expect(user.createdAt?.day, now.day);
-      expect(user.createdAt?.month, now.month);
-      expect(user.createdAt?.year, now.year);
-    });
+        expect(user.uid, 'doc_abc_789');
+        expect(user.name, 'John Doe');
+        expect(user.username, 'johndoe');
+        expect(user.email, 'john@delta.edu');
+        expect(user.role, UserRole.teacher);
+        expect(user.isTeacher, isTrue);
+        expect(user.createdAt?.day, now.day);
+        expect(user.createdAt?.month, now.month);
+        expect(user.createdAt?.year, now.year);
+      },
+    );
 
     test('should fallback to student role for legacy users without role field (CT03)', () {
       final emptyMap = <String, dynamic>{};
@@ -85,44 +91,54 @@ void main() {
     test('keeps a real createdAt from Firestore (BL-01)', () {
       final signUp = DateTime(2026, 3, 15, 10, 30);
 
-      final user = UserModel.fromMap({'createdAt': Timestamp.fromDate(signUp)}, 'u1');
+      final user = UserModel.fromMap({
+        'createdAt': Timestamp.fromDate(signUp),
+      }, 'u1');
 
       expect(user.createdAt, signUp);
     });
 
-    test('copyWith should update only specified fields and preserve existing ones', () {
-      final original = UserModel(
-        uid: 'uid_original',
-        name: 'Original Name',
-        username: 'original_username',
-        email: 'original@delta.edu',
-        createdAt: DateTime(2026, 1, 1),
-      );
+    test(
+      'copyWith should update only specified fields and preserve existing ones',
+      () {
+        final original = UserModel(
+          uid: 'uid_original',
+          name: 'Original Name',
+          username: 'original_username',
+          email: 'original@delta.edu',
+          createdAt: DateTime(2026, 1, 1),
+        );
 
-      final updated = original.copyWith(
-        name: 'Updated Name',
-        username: 'new_username',
-        role: UserRole.teacher,
-      );
+        final updated = original.copyWith(
+          name: 'Updated Name',
+          username: 'new_username',
+          role: UserRole.teacher,
+        );
 
-      expect(updated.uid, 'uid_original');
-      expect(updated.name, 'Updated Name');
-      expect(updated.username, 'new_username');
-      expect(updated.email, 'original@delta.edu');
-      expect(updated.role, UserRole.teacher);
-      expect(updated.isTeacher, isTrue);
-      expect(updated.createdAt, original.createdAt);
-    });
+        expect(updated.uid, 'uid_original');
+        expect(updated.name, 'Updated Name');
+        expect(updated.username, 'new_username');
+        expect(updated.email, 'original@delta.edu');
+        expect(updated.role, UserRole.teacher);
+        expect(updated.isTeacher, isTrue);
+        expect(updated.createdAt, original.createdAt);
+      },
+    );
   });
 
   group('UserRole teacher_pending (BL-19)', () {
-    test('should parse teacher_pending from Firestore and expose isPendingTeacher', () {
-      final user = UserModel.fromMap({'role': 'teacher_pending'}, 'pending_uid');
+    test(
+      'should parse teacher_pending from Firestore and expose isPendingTeacher',
+      () {
+        final user = UserModel.fromMap({
+          'role': 'teacher_pending',
+        }, 'pending_uid');
 
-      expect(user.role, UserRole.teacherPending);
-      expect(user.isPendingTeacher, isTrue);
-      expect(user.isTeacher, isFalse);
-    });
+        expect(user.role, UserRole.teacherPending);
+        expect(user.isPendingTeacher, isTrue);
+        expect(user.isTeacher, isFalse);
+      },
+    );
 
     test('should serialize teacherPending as teacher_pending (snake case)', () {
       const user = UserModel(

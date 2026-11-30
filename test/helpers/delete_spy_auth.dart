@@ -24,8 +24,7 @@ class DeleteSpyAuth extends MockFirebaseAuth {
   Future<UserCredential> createUserWithEmailAndPassword({
     required String email,
     required String password,
-  }) async =>
-      _SpyCredential(user);
+  }) async => _SpyCredential(user);
 }
 
 /// The minimum a UserCredential needs: just the user.

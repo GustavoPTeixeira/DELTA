@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/auth_service.dart';
 
 class PendingApprovalScreen extends StatelessWidget {
@@ -15,7 +16,11 @@ class PendingApprovalScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.hourglass_top, size: 72, color: Colors.blueGrey),
+                const Icon(
+                  Icons.hourglass_top,
+                  size: 72,
+                  color: Colors.blueGrey,
+                ),
                 const SizedBox(height: 20),
                 const Text(
                   'Aguardando aprovação',
@@ -30,7 +35,11 @@ class PendingApprovalScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 const _Step(number: '✓', label: 'Conta criada', done: true),
-                const _Step(number: '2', label: 'Aprovação do administrador', current: true),
+                const _Step(
+                  number: '2',
+                  label: 'Aprovação do administrador',
+                  current: true,
+                ),
                 const _Step(number: '3', label: 'Acesso à área do professor'),
                 const SizedBox(height: 32),
                 SizedBox(
@@ -68,8 +77,8 @@ class _Step extends StatelessWidget {
     final Color circleColor = done
         ? Colors.green
         : current
-            ? Theme.of(context).primaryColor
-            : Colors.grey[300]!;
+        ? Theme.of(context).primaryColor
+        : Colors.grey[300]!;
     final Color numberColor = done || current ? Colors.white : Colors.black54;
 
     return Padding(
@@ -81,7 +90,11 @@ class _Step extends StatelessWidget {
             backgroundColor: circleColor,
             child: Text(
               number,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: numberColor),
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: numberColor,
+              ),
             ),
           ),
           const SizedBox(width: 12),

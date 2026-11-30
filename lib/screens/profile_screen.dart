@@ -78,7 +78,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Não foi possível carregar seu perfil. Tente novamente.';
+        _errorMessage =
+            'Não foi possível carregar seu perfil. Tente novamente.';
       });
     }
   }
@@ -126,7 +127,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Não foi possível salvar as alterações. Tente novamente.'),
+          content: const Text(
+            'Não foi possível salvar as alterações. Tente novamente.',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -161,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
-Future<void> _confirmLogout() async {
+  Future<void> _confirmLogout() async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -189,6 +192,7 @@ Future<void> _confirmLogout() async {
       Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -216,11 +220,10 @@ Future<void> _confirmLogout() async {
       body: _buildBody(),
     );
   }
+
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
     if (_errorMessage != null) {
       return Center(
@@ -345,7 +348,10 @@ Future<void> _confirmLogout() async {
               ),
               subtitle: Text(
                 _formatDate(_user?.createdAt),
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             const SizedBox(height: 24),

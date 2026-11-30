@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
+
 import '../models/user_model.dart';
 
 class AuthException implements Exception {
@@ -13,8 +14,10 @@ class AuthException implements Exception {
 
 class AuthService {
   // Messages shown to the student. Technical details go to debugPrint instead.
-  static const _invalidCredentials = 'E-mail/usuário ou senha incorretos. Tente novamente.';
-  static const _usernameTaken = 'Este nome de usuário já está em uso. Tente outro.';
+  static const _invalidCredentials =
+      'E-mail/usuário ou senha incorretos. Tente novamente.';
+  static const _usernameTaken =
+      'Este nome de usuário já está em uso. Tente outro.';
   static const _profileLoadError =
       'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.';
   static const _profileSaveError =
@@ -23,12 +26,11 @@ class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
 
-  AuthService({
-    FirebaseAuth? auth, FirebaseFirestore? firestore
-    }) : _auth = auth ?? FirebaseAuth.instance,
-         _firestore = firestore ?? FirebaseFirestore.instance;
+  AuthService({FirebaseAuth? auth, FirebaseFirestore? firestore})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _firestore = firestore ?? FirebaseFirestore.instance;
 
-  Stream <User?> get authStateChanges => _auth.authStateChanges();
+  Stream<User?> get authStateChanges => _auth.authStateChanges();
 
   User? get currentUser => _auth.currentUser;
 
@@ -50,7 +52,7 @@ class AuthService {
     final cleanEmail = email.trim().toLowerCase();
 
     final isAvailable = await isUsernameAvailable(cleanUsername);
-    if(!isAvailable) {
+    if (!isAvailable) {
       throw AuthException(_usernameTaken);
     }
 
@@ -74,7 +76,9 @@ class AuthService {
       // Profile + username in one batch: both are saved, or neither is (BL-02).
       final batch = _firestore.batch();
       batch.set(_firestore.collection('users').doc(uid), userModel.toMap());
-      batch.set(_firestore.collection('usernames').doc(cleanUsername), {'uid': uid});
+      batch.set(_firestore.collection('usernames').doc(cleanUsername), {
+        'uid': uid,
+      });
       try {
         await batch.commit();
       } catch (_) {
@@ -100,7 +104,8 @@ class AuthService {
     } catch (e) {
       debugPrint('AuthService.register failed: $e');
       throw AuthException(
-          'Não foi possível concluir o cadastro. Verifique sua conexão e tente novamente.');
+        'Não foi possível concluir o cadastro. Verifique sua conexão e tente novamente.',
+      );
     }
   }
 
@@ -118,19 +123,22 @@ class AuthService {
       throw AuthException(_mapFirebaseAuthError(e));
     } catch (e) {
       debugPrint('AuthService.login failed: $e');
-      throw AuthException('Não foi possível entrar. Verifique sua conexão e tente novamente.');
+      throw AuthException(
+        'Não foi possível entrar. Verifique sua conexão e tente novamente.',
+      );
     }
   }
 
   Future<void> sendPasswordResetEmail(String email) async {
-    try{
+    try {
       await _auth.sendPasswordResetEmail(email: email.trim().toLowerCase());
     } on FirebaseAuthException catch (e) {
       throw AuthException(_mapFirebaseAuthError(e));
     } catch (e) {
       debugPrint('AuthService.sendPasswordResetEmail failed: $e');
       throw AuthException(
-          'Não foi possível enviar o e-mail de recuperação. Verifique sua conexão e tente novamente.');
+        'Não foi possível enviar o e-mail de recuperação. Verifique sua conexão e tente novamente.',
+      );
     }
   }
 
@@ -139,7 +147,7 @@ class AuthService {
   }
 
   String _mapFirebaseAuthError(FirebaseAuthException e) {
-    switch (e.code){
+    switch (e.code) {
       // With e-mail enumeration protection (on by default), Firebase returns
       // 'invalid-credential' for both a wrong password and an unknown e-mail.
       case 'invalid-credential':
@@ -162,7 +170,8 @@ class AuthService {
         debugPrint('Unmapped FirebaseAuthException: ${e.code} ${e.message}');
         return 'Ocorreu um erro inesperado. Tente novamente.';
     }
-}
+  }
+
   /// Emits the profile whenever users/{uid} changes, and null while it doesn't
   /// exist yet (right after sign-up, before the document is written).
   Stream<UserModel?> watchUserProfile(String uid) {
@@ -209,7 +218,9 @@ class AuthService {
     if (normalizedCurrent != cleanUsername) {
       final isAvailable = await isUsernameAvailable(cleanUsername);
       if (!isAvailable) {
-        throw AuthException('O nome de usuário "@$cleanUsername" já está em uso. Tente outro!');
+        throw AuthException(
+          'O nome de usuário "@$cleanUsername" já está em uso. Tente outro!',
+        );
       }
     }
     try {
@@ -232,7 +243,9 @@ class AuthService {
       } catch (_) {
         // Someone may have taken the new name between our check and the save.
         if (!await isUsernameAvailable(cleanUsername)) {
-          throw AuthException('O nome de usuário "@$cleanUsername" já está em uso. Tente outro!');
+          throw AuthException(
+            'O nome de usuário "@$cleanUsername" já está em uso. Tente outro!',
+          );
         }
         rethrow;
       }
