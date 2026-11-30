@@ -10,7 +10,7 @@ import 'helpers/password_spy_auth.dart';
 
 void main() {
   group('LoginScreen Widget Tests', () {
-    testWidgets('should render identifier, password fields, and login button', (
+    testWidgets('should render e-mail, password fields, and login button', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -19,7 +19,7 @@ void main() {
         ),
       );
 
-      expect(find.text('Usuário ou E-mail'), findsOneWidget);
+      expect(find.text('E-mail'), findsOneWidget);
       expect(find.text('Senha'), findsOneWidget);
       expect(find.text('LOGAR'), findsOneWidget);
       expect(find.text('Esqueceu sua senha?'), findsOneWidget);
@@ -41,7 +41,7 @@ void main() {
       await tester.tap(find.text('LOGAR'));
       await tester.pump();
 
-      expect(find.text('Informe seu usuário ou e-mail'), findsOneWidget);
+      expect(find.text('Informe seu e-mail'), findsOneWidget);
       expect(find.text('Informe sua senha'), findsOneWidget);
     });
 
@@ -117,12 +117,23 @@ void main() {
       final service = AuthService(auth: spyAuth, firestore: FakeFirebaseFirestore());
       await tester.pumpWidget(MaterialApp(home: LoginScreen(authService: service)));
 
-      await tester.enterText(find.widgetWithText(TextFormField, 'Usuário ou E-mail'), 'maria@delta.edu');
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'maria@delta.edu');
       await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), ' minhaSenha ');
       await tester.tap(find.text('LOGAR'));
       await tester.pump();
 
       expect(spyAuth.lastPassword, ' minhaSenha ');
+    });
+
+    testWidgets('a username in the login field explains that e-mail is required (BL-02)', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+
+      await tester.enterText(find.widgetWithText(TextFormField, 'E-mail'), 'maria');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), 'segredo123');
+      await tester.tap(find.text('LOGAR'));
+      await tester.pump();
+
+      expect(find.text('Use o e-mail do seu cadastro para entrar.'), findsOneWidget);
     });
   });
 

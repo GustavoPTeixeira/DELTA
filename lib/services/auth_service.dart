@@ -14,6 +14,7 @@ class AuthException implements Exception {
 class AuthService {
   // Messages shown to the student. Technical details go to debugPrint instead.
   static const _invalidCredentials = 'E-mail/usuário ou senha incorretos. Tente novamente.';
+  static const _usernameTaken = 'Este nome de usuário já está em uso. Tente outro.';
   static const _profileLoadError =
       'Não foi possível carregar seu perfil. Verifique sua conexão e tente novamente.';
   static const _profileSaveError =
@@ -31,24 +32,11 @@ class AuthService {
 
   User? get currentUser => _auth.currentUser;
 
+  /// A username is free when there's no usernames/{username} document (BL-02).
   Future<bool> isUsernameAvailable(String username) async {
     final normalized = username.trim().toLowerCase();
-
-    final userQuery = await _firestore
-        .collection('users')
-        .where('username', isEqualTo: normalized)
-        .limit(1)
-        .get();
-
-    if(userQuery.docs.isNotEmpty) return false;
-
-    final legacyQuery = await _firestore
-        .collection('usuarios')
-        .where('nome_usuario', isEqualTo: normalized)
-        .limit(1)
-        .get();
-
-    return legacyQuery.docs.isEmpty;
+    final doc = await _firestore.collection('usernames').doc(normalized).get();
+    return !doc.exists;
   }
 
   Future<UserModel> register({
@@ -63,7 +51,7 @@ class AuthService {
 
     final isAvailable = await isUsernameAvailable(cleanUsername);
     if(!isAvailable) {
-      throw AuthException('Este nome de usuário já está em uso. Tente outro.');
+      throw AuthException(_usernameTaken);
     }
 
     try {
@@ -83,8 +71,12 @@ class AuthService {
         role: role == UserRole.teacher ? UserRole.teacherPending : role,
       );
 
+      // Profile + username in one batch: both are saved, or neither is (BL-02).
+      final batch = _firestore.batch();
+      batch.set(_firestore.collection('users').doc(uid), userModel.toMap());
+      batch.set(_firestore.collection('usernames').doc(cleanUsername), {'uid': uid});
       try {
-        await _firestore.collection('users').doc(uid).set(userModel.toMap());
+        await batch.commit();
       } catch (_) {
         // Don't leave a login without a profile: remove the account so the
         // student can just try again with the same e-mail.
@@ -93,10 +85,16 @@ class AuthService {
         } catch (_) {
           // Best effort: the original error is the one to report.
         }
+        // Someone may have taken the name between our check and the save.
+        if (!await isUsernameAvailable(cleanUsername)) {
+          throw AuthException(_usernameTaken);
+        }
         rethrow;
       }
 
       return userModel;
+    } on AuthException {
+      rethrow;
     } on FirebaseAuthException catch (e) {
       throw AuthException(_mapFirebaseAuthError(e));
     } catch (e) {
@@ -107,55 +105,23 @@ class AuthService {
   }
 
   Future<UserCredential> login({
-    required String identifier,
+    required String email,
     required String password,
   }) async {
-    final cleanInput = identifier.trim();
-
-    String resolvedEmail = cleanInput;
-
-    try{
-      if(!cleanInput.contains('@')) {
-        final normalizedUsername = cleanInput.toLowerCase();
-
-        final userQuery = await _firestore
-            .collection('users')
-            .where('username', isEqualTo: normalizedUsername)
-            .limit(1)
-            .get();
-
-        final legacyQuery = userQuery.docs.isEmpty
-            ? await _firestore
-                .collection('usuarios')
-                .where('nome_usuario', isEqualTo: normalizedUsername)
-                .limit(1)
-                .get()
-            : null;
-
-        final matchedDocs = userQuery.docs.isNotEmpty ? userQuery.docs : legacyQuery?.docs ?? [];
-
-        if(matchedDocs.isEmpty) {
-          // Same message as a wrong password: never reveal whether a username exists.
-          throw AuthException(_invalidCredentials);
-        }
-
-        resolvedEmail = matchedDocs.first.data()['email'] as String;
+    try {
+      // E-mail only (BL-02): nothing about other users is read before login.
+      return await _auth.signInWithEmailAndPassword(
+        email: email.trim().toLowerCase(),
+        password: password,
+      );
+    } on FirebaseAuthException catch (e) {
+      throw AuthException(_mapFirebaseAuthError(e));
+    } catch (e) {
+      debugPrint('AuthService.login failed: $e');
+      throw AuthException('Não foi possível entrar. Verifique sua conexão e tente novamente.');
     }
-
-    return await _auth.signInWithEmailAndPassword(
-      email: resolvedEmail,
-      password: password,
-    );
-  } on FirebaseAuthException catch (e) {
-    throw AuthException(_mapFirebaseAuthError(e));
-  } on AuthException {
-    rethrow;
-  } catch (e) {
-    debugPrint('AuthService.login failed: $e');
-    throw AuthException('Não foi possível entrar. Verifique sua conexão e tente novamente.');
   }
-}
-  
+
   Future<void> sendPasswordResetEmail(String email) async {
     try{
       await _auth.sendPasswordResetEmail(email: email.trim().toLowerCase());
@@ -247,12 +213,29 @@ class AuthService {
       }
     }
     try {
-      // 3. Salva no Firestore mesclando com os dados já existentes
-      final userDocRef = _firestore.collection('users').doc(uid);
-      await userDocRef.set({
+      // 3. Saves the profile and, if the username changed, moves the reservation:
+      //    all in one batch, so the old name is only freed if the new one is taken (BL-02).
+      final usernames = _firestore.collection('usernames');
+      final batch = _firestore.batch();
+      batch.set(_firestore.collection('users').doc(uid), {
         'name': cleanName,
         'username': cleanUsername,
       }, SetOptions(merge: true));
+      if (normalizedCurrent != cleanUsername) {
+        batch.set(usernames.doc(cleanUsername), {'uid': uid});
+        if (normalizedCurrent != null && normalizedCurrent.isNotEmpty) {
+          batch.delete(usernames.doc(normalizedCurrent));
+        }
+      }
+      try {
+        await batch.commit();
+      } catch (_) {
+        // Someone may have taken the new name between our check and the save.
+        if (!await isUsernameAvailable(cleanUsername)) {
+          throw AuthException('O nome de usuário "@$cleanUsername" já está em uso. Tente outro!');
+        }
+        rethrow;
+      }
       // 4. Sincroniza o displayName no Firebase Auth
       await _auth.currentUser?.updateDisplayName(cleanName);
       // 5. Retorna o perfil atualizado

@@ -121,7 +121,7 @@ No VS Code, dá para fazer o último passo em **Run and Debug → "DELTA (emulat
 | `pendente` | pendente@delta.test | Professor aguardando aprovação | Aguardando aprovação |
 | `professor` | professor@delta.test | Professor | Área do Professor |
 
-A senha de todos é `delta123`. Os dados do emulador somem quando ele é encerrado (Ctrl+C); é só rodar o seed de novo.
+Entre com o **e-mail** (o login por nome de usuário foi removido no BL-02). A senha de todos é `delta123`. Os dados do emulador somem quando ele é encerrado (Ctrl+C); é só rodar o seed de novo.
 
 ### Testes
 ```bash

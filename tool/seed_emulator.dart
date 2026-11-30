@@ -61,10 +61,22 @@ Future<String> _createAuthUser(HttpClient client, String email) async {
   return response['localId'] as String;
 }
 
-/// Writes users/{uid} with the same fields as AuthService.register.
+/// Writes users/{uid} and usernames/{username}, like AuthService.register.
 /// "Bearer owner" is an emulator-only token that skips the security rules,
 /// like an admin editing in the console (that's how the teacher is "approved").
 Future<void> _writeProfile(HttpClient client, String uid, TestUser user) async {
+  // Reserves the username (BL-02), so nobody can sign up with it again.
+  await _send(
+    client,
+    'PATCH',
+    '$firestoreHost/v1/projects/$projectId/databases/(default)/documents/usernames/${user.username}',
+    headers: {'Authorization': 'Bearer owner'},
+    body: {
+      'fields': {
+        'uid': {'stringValue': uid},
+      },
+    },
+  );
   await _send(
     client,
     'PATCH',
