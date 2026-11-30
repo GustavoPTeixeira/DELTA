@@ -7,7 +7,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 ## How to use this file
 - **Moving an item:** cut its row from one status section and paste it into another. Update `Phase` when it changes.
 - **Branch:** `BL-xx-short-name` (e.g. `BL-01-fix-auth-bugs`).
-- **Flow:** branch from `main`, open the PR into `main` (decided 2026-11-27; `qa-testing` was retired).
+- **Flow:** branch from `main`, open the PR into `main` (decided 2026-11-27; `qa-testing` was retired). `main` is protected (2026-11-30): both CI checks must pass before merging, admins included.
 - **Commit / PR:** `type(BL-xx): description` (e.g. `fix(BL-01): map invalid-credential error`). Put `Closes BL-xx` in the PR description.
 - **Statuses** follow [QA_WORKFLOW.md](QA_WORKFLOW.md):
 
@@ -58,7 +58,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 - [x] **BL-05:** app connects with `--dart-define=USE_EMULATORS=true` · seed script `tool/seed_emulator.dart` · VS Code launch configs · README section · `delta-dev` postponed to BL-14
 - [x] **BL-01:** `invalid-credentials` → `invalid-credential` · stop trimming passwords · delete the Auth user if the profile write fails · no fake `createdAt` · pt-BR messages and one generic login error
 - [x] **BL-02:** ✅ login by e-mail only (decided 2026-11-30) · ✅ close the unauthenticated `list` on `users` · ✅ atomic `usernames/{username}` · ✅ legacy test accounts deleted · ✅ migration `--apply` + rules deploy + PR #13 merged
-- [ ] **BL-03:** ✅ rename the package to `delta_app` · ✅ project formatted · ✅ CI workflow (Flutter + rules jobs) · ✅ README tree · ⬜ red CI proof (TC01/TC02) · ⬜ branch protection
+- [x] **BL-03:** ✅ rename the package to `delta_app` · ✅ project formatted · ✅ CI workflow (Flutter + rules jobs) · ✅ README tree · ✅ red CI proof (TC01/TC02, PR #15) · ✅ branch protection
 
 **Phase 2 · Student learning loop**
 - [ ] **BL-08:** models + `ContentRepository` · seed script with the TCC texts · subjects → texts → reading → quiz (5 × 5) · quiz unlocks after reading · result screen with the grade · rules + tests · ❓ review the questions with the advisor
@@ -83,24 +83,23 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-03 | CI pipeline (Flutter + Firestore rules jobs), package renamed to delta_app, project formatted, README tree | Chore | 2 | 1 | — | [03](tickets/03-ci-and-package-rename.md) | DEL-16 |
 
 ## 🧪 In QA
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
 
-## 📋 Ready — Phase 1
+## 📋 Ready — Phase 2
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
+| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI | Story | 8 | 2 | BL-02 ✅ | [06](tickets/06-firestore-content-model.md) | DEL-12 |
+| BL-09 | Save attempts, points and student progress (gamification), plain Material UI | Story | 8 | 2 | BL-08 | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 
 ## 🗂️ Backlog
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI | Story | 8 | 2 | BL-02 | [06](tickets/06-firestore-content-model.md) | DEL-12 |
-| BL-09 | Save attempts, points and student progress (gamification), plain Material UI | Story | 8 | 2 | BL-08 | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 | BL-11 | Classes: create a class, join code, manage students | Story | 8 | 3 | BL-02 | [12](tickets/12-classes.md) | DEL-6 + DEL-9 |
 | BL-12 | Teacher dashboard and text and quiz editor | Story | 8 | 3 | BL-09, BL-11 | [08](tickets/08-teacher-dashboard-content-editor.md) | DEL-11 (absorbs DEL-5, DEL-7, DEL-8) |
 | BL-13 | Privacy notice and in-app account deletion | Story | 5 | 4 | BL-02 | [13](tickets/13-privacy-account-deletion.md) | — |
@@ -123,6 +122,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | PR | Merged into | Was (Jira) |
 |---|---|---|---|---|
+| BL-03 | CI on every PR (Flutter + Firestore rules jobs), `main` protected, package renamed to delta_app, project formatted, README tree and clone steps | #14 | `main` (2026-11-30) | DEL-16 |
 | BL-02 | Login by e-mail only, unique usernames (`usernames/{username}`, atomic batch), user list and `usuarios` closed, migration applied and rules deployed | #13 | `main` (2026-11-30) | DEL-18 |
 | BL-01 | Fix bugs in the sign-up, login and profile flows: error codes, password trim, orphaned accounts, fake `createdAt`, pt-BR messages (manual evidence not collected) | #12 | `main` (2026-11-30) | DEL-17 |
 | BL-05 | Local Emulator Suite: app connection, seed script, launch configs, README (`delta-dev` postponed to BL-14; TC01 and TC04 not run) | #11 | `main` (2026-11-27) | — |
@@ -154,5 +154,5 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | Phase | Dates | Planned pts | Delivered pts | Notes |
 |---|---|---|---|---|
-| 0 | 2026-11-08 → 2026-11-27 | 6 | 6 | BL-19 (#9) and BL-00 (#10). Teacher audit still open |
-| 1 | | 13 | | |
+| 0 | 2026-11-08 → 2026-11-27 | 6 | 6 | BL-19 (#9) and BL-00 (#10). Teacher audit closed on 2026-11-30 (0 teachers) |
+| 1 | 2026-11-27 → 2026-11-30 | 13 | 13 | BL-05 (#11), BL-01 (#12), BL-02 (#13), BL-03 (#14). Rules deployed, legacy test accounts removed, CI + branch protection on |
