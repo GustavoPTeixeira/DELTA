@@ -49,6 +49,7 @@ app.*.map.json
 
 # Firestore rules tests (Node) and emulator logs
 firestore_tests/node_modules/
+tool/node_modules/
 firestore-debug.log
 ui-debug.log
 firebase-debug.log

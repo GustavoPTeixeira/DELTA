@@ -14,18 +14,24 @@ service cloud.firestore {
     // Fields:
     //   - uid: string (required, immutable, must match userId & request.auth.uid)
     //   - name: string (required, 1..100 chars) - User display name
-    //   - username: string (required, 1..50 chars, lowercase) - Unique handle
+    //   - username: string (required, 1..50 chars, lowercase) - Unique handle, must be
+    //               reserved in usernames/{username} in the same batch (BL-02)
     //   - email: string (required, immutable, valid email, 3..254 chars)
     //   - role: string (required on create, immutable by user, enum: ['student', 'teacher_pending', 'teacher'])
     //           Self-registration (create) allows only 'student' or 'teacher_pending'; an admin promotes to 'teacher'.
     //           Once created, role is strictly immutable on client updates.
     //   - createdAt: timestamp (required on create, immutable)
     //
-    // Collection: usuarios (Legacy read-only collection)
+    // Collection: usernames (BL-02)
+    // Document ID: {username} (lowercase; the ID itself guarantees uniqueness)
+    // Fields:
+    //   - uid: string (the owner's uid; nothing else, so a public get reveals no personal data)
+    //
+    // Collection: usuarios (Legacy, TCC 2019) - closed to clients since BL-02
     // Document ID: {docId}
     // Fields:
-    //   - nome_usuario: string - Legacy username field queried during login/registration
-    //   - email: string - Legacy email field resolved during username login
+    //   - nome_usuario: string - Legacy username
+    //   - email: string - Legacy email
     //
     // Collection: questions (Teacher-managed question bank)
     // Document ID: {questionId}
@@ -109,6 +115,11 @@ service cloud.firestore {
              listData.size() <= maxSize;
     }
 
+    // The profile's username must be reserved for this user in the same batch (BL-02).
+    function ownsUsername(username) {
+      return getAfter(/databases/$(database)/documents/usernames/$(username)).data.uid == request.auth.uid;
+    }
+
     // ===============================================================
     // Domain Validators (Used in create and update)
     // ===============================================================
@@ -160,27 +171,53 @@ service cloud.firestore {
       // Single-document reads restricted to the profile owner or a teacher.
       allow get: if isOwner(userId) || isTeacher();
 
-      // Bounded queries (limit == 1) are required before authentication for
-      // AuthService.isUsernameAvailable() and AuthService.login() username lookup;
-      // teachers may list student profiles for class management.
-      allow list: if request.query.limit <= 1 || isTeacher();
+      // Only approved teachers may list profiles (class management). Since BL-02,
+      // login is by e-mail and usernames live in /usernames, so nobody else needs to.
+      allow list: if isTeacher();
 
       // Self-registration (BL-19): user can only create their own document with role 'student' or 'teacher_pending'.
-      allow create: if isOwner(userId) && isValidUserCreate(userId);
+      allow create: if isOwner(userId) && isValidUserCreate(userId) &&
+                       ownsUsername(request.resource.data.username);
 
       // Profile update (AC3 / CT04): user can only update their own name/username
       // and cannot escalate role or alter uid, email, or createdAt.
-      allow update: if isOwner(userId) && isValidUserUpdate();
+      // BL-02: switching to a new username requires reserving it in the same batch.
+      allow update: if isOwner(userId) && isValidUserUpdate() &&
+                       (request.resource.data.username == resource.data.username ||
+                        ownsUsername(request.resource.data.username));
 
       // Client-side deletion of user profiles is disallowed.
       allow delete: if false;
     }
 
-    // Legacy 'usuarios' collection (read-only fallback for username availability & login)
+    // Usernames (BL-02): one document per username, holding only the owner's uid.
+    // The document ID is the username, so Firestore itself guarantees uniqueness.
+    match /usernames/{username} {
+      // Anyone may check whether a name is taken (sign-up needs it before the
+      // account exists). Only the uid is stored: no name, e-mail or role.
+      allow get: if true;
+      allow list: if false;
+
+      // Reserve a name: only for yourself, and only in the same batch as your own
+      // profile using this exact username. set() on a taken name counts as an
+      // update, which is never allowed, so a taken name can't be stolen.
+      allow create: if isAuthenticated() &&
+                       request.resource.data.keys().hasOnly(['uid']) &&
+                       request.resource.data.uid == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == username;
+      allow update: if false;
+
+      // Free a name: only its owner, and only once their profile no longer uses it
+      // (changing the username, step 3).
+      allow delete: if isAuthenticated() &&
+                       resource.data.uid == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username != username;
+    }
+
+    // Legacy 'usuarios' collection (TCC 2019). Nothing in the app reads it since BL-02:
+    // closed to clients. Scripts with admin access (the BL-02 migration) still can.
     match /usuarios/{docId} {
-      allow get: if isAuthenticated();
-      allow list: if request.query.limit <= 1 || isAuthenticated();
-      allow write: if false;
+      allow read, write: if false;
     }
 
     // Teacher-managed question bank (AC3: only teachers can create/update/delete)

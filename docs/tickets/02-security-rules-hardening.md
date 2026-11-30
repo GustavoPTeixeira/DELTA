@@ -22,8 +22,7 @@ DELTA's users are 9th-grade students. They are minors, and their personal data i
 
 **Proposed solution:**
 - Create a `usernames/{username}` collection holding `{ uid }`, written in the **same batch** as `users/{uid}`. The `create` rule only allows the write if the document doesn't exist, so Firestore itself guarantees uniqueness.
-- Login by username: resolve username → e-mail **on the server**, with a callable Cloud Function `resolveLoginEmail`.
-  - ⚠️ **Decision needed:** Cloud Functions require the **Blaze** plan (paid, with a free quota). If that isn't viable, the alternative is to store the `email` in `usernames/{username}` with `get` allowed and `list` denied. Unauthenticated users could then only look up usernames they already know, without listing the collection.
+- ~~Login by username~~ **Decision (2026-11-30): login by e-mail only.** The username stays unique and is shown in the app, but is no longer used to log in, so nothing has to be read before login and `users` no longer needs a public `list`. Rejected: a Cloud Function (needs the Blaze plan) and a public `usernames/{username}` → e-mail lookup (anyone who guesses a username would get that student's e-mail).
 - Sign-up only accepts `role: 'student'`. Teachers sign up as `teacher_pending` and are approved by an admin, who changes the role in the Console or through a Function that sets a custom claim.
 - **"Aguardando aprovação"** screen (route `/pending`), as in the DELTA Screen Board: shown while `role == 'teacher_pending'`, with the steps "Conta criada → Aprovação do administrador → Acesso ao painel" and a "Sair" button.
 - `users`: `list` only for authenticated teachers. `usuarios` (legacy): `list` only when authenticated.
@@ -38,10 +37,11 @@ DELTA's users are 9th-grade students. They are minors, and their personal data i
 - **When** I run a query on `users` with `limit(1)`
 - **Then** Firestore returns `permission-denied`
 
-#### Scenario 2: Login by username still works
-- **Given** I have an account with the username `maria`
-- **When** I log in typing `maria` and the correct password
-- **Then** I get into the app normally
+#### Scenario 2: Login by e-mail works (username login removed)
+- **Given** I have an account with the e-mail `maria@escola.com` and the username `maria`
+- **When** I log in typing `maria@escola.com` and the correct password
+- **Then** I get into the app normally, and nothing is read from Firestore before the login
+- **And** if I type `maria` instead, I see "Use o e-mail do seu cadastro para entrar."
 
 #### Scenario 3: Duplicate usernames are blocked even under concurrency
 - **Given** two sign-ups with the username `joao` are sent at the same time
@@ -72,7 +72,7 @@ DELTA's users are 9th-grade students. They are minors, and their personal data i
 | **TC03** | `create` on `users/{uid}` with `role: 'teacher'` | Security | Denied |
 | **TC04** | `update` changing `role` | Security | Denied |
 | **TC05** | `create` on an existing `usernames/x` | Security | Denied |
-| **TC06** | Login by username | Happy path | Success |
+| **TC06** | Typing a username in the login field | Negative | "Use o e-mail do seu cadastro para entrar." |
 | **TC07** | Login by e-mail | Happy path | Success |
 | **TC08** | Sign-up with a username already in use | Negative | pt-BR duplicate message |
 | **TC09** | Username change in the profile | Happy path | Old one freed, new one reserved |
@@ -88,3 +88,26 @@ DELTA's users are 9th-grade students. They are minors, and their personal data i
 - [ ] Video of login by username and by e-mail
 - [ ] Screenshot of the "Aguardando aprovação" screen for a teacher
 - [ ] Record of the decision: Blaze plan + Function **or** the alternative without a Function
+
+---
+
+### ✅ Status (2026-11-30)
+**Decisions:**
+- **Login by e-mail only** (see the solution above). The `usuarios` collection is no longer read by the app and is closed to clients.
+- `usernames/{username}` holds only `{ uid }` and allows a public `get` (so sign-up can check a name before the account exists), but no `list`.
+- **Legacy cleanup in production:** the 3 `usuarios` documents and their 2 Auth accounts were old test accounts (created on 2026-09-15/17, no profile) and were deleted.
+
+| ID | Status | How |
+|---|---|---|
+| **TC01** | ✅ | `teacher_role.test.js`: visitors, students and pending teachers can't list `users`, not even with `limit(1)` |
+| **TC02** | ✅ | `teacher_role.test.js`: `usuarios` is closed to everyone |
+| **TC03 / TC04** | ✅ | Done in BL-19; the sign-up tests now use the profile + username batch |
+| **TC05** | ✅ | `usernames.test.js`: a taken name can't be reserved or overwritten; two racing sign-ups: only one wins |
+| **TC06** | ✅ | `auth_screens_test`: a username in the login field shows "Use o e-mail do seu cadastro para entrar." |
+| **TC07** | ✅ | `auth_service_test`: login with e-mail never reads Firestore |
+| **TC08** | ✅ | `auth_service_test`: a taken username gives the pt-BR message |
+| **TC09** | ✅ | `usernames.test.js` + `auth_service_test`: renaming reserves the new name and frees the old one in one batch |
+| **TC10** | ⬜ | `tool/migrate_usernames.mjs` tested on the emulators; production audit: 1 profile, 1 name to reserve, no conflicts. `--apply` runs right before the rules deploy |
+
+**Tests:** 42 rules tests (emulator) and 43 Dart tests pass.
+**Before merging:** run `node tool/migrate_usernames.mjs --apply`, then `firebase deploy --only firestore:rules`, then merge.

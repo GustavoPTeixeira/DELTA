@@ -8,7 +8,20 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import {
+  // Named collectionRef so it isn't confused with the `collection` loop variable below.
+  collection as collectionRef,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
 
 let env;
 
@@ -29,6 +42,17 @@ const question = {
 };
 
 const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+
+// What AuthService.register does: profile + username in one batch (BL-02), so each
+// test fails or passes because of the role, not because the username is missing.
+// `as` is who is signed in; `uid` is whose profile is being created.
+const signUp = (uid, role, as = uid) => {
+  const firestore = db(as);
+  const batch = writeBatch(firestore);
+  batch.set(doc(firestore, 'users', uid), profile(uid, role));
+  batch.set(doc(firestore, 'usernames', `user_${uid}`), { uid });
+  return batch.commit();
+};
 
 before(async () => {
   env = await initializeTestEnvironment({
@@ -59,23 +83,23 @@ after(async () => {
 
 describe('AC4: sign-up never creates a teacher', () => {
   test('a new user cannot create their profile with role teacher', async () => {
-    await assertFails(setDoc(doc(db('new'), 'users', 'new'), profile('new', 'teacher')));
+    await assertFails(signUp('new', 'teacher'));
   });
 
   test('a new user can create their profile with role teacher_pending', async () => {
-    await assertSucceeds(setDoc(doc(db('new'), 'users', 'new'), profile('new', 'teacher_pending')));
+    await assertSucceeds(signUp('new', 'teacher_pending'));
   });
 
   test('a new user can create their profile with role student', async () => {
-    await assertSucceeds(setDoc(doc(db('new'), 'users', 'new'), profile('new', 'student')));
+    await assertSucceeds(signUp('new', 'student'));
   });
 
   test('a user cannot create a profile for someone else', async () => {
-    await assertFails(setDoc(doc(db('new'), 'users', 'other'), profile('other', 'student')));
+    await assertFails(signUp('other', 'student', 'new'));
   });
 
   test('a signed-out visitor cannot create a profile', async () => {
-    await assertFails(setDoc(doc(db(null), 'users', 'new'), profile('new', 'student')));
+    await assertFails(signUp('new', 'student', null));
   });
 });
 
@@ -88,10 +112,9 @@ describe('CT04: nobody promotes themselves', () => {
     await assertFails(updateDoc(doc(db('pending'), 'users', 'pending'), { role: 'teacher' }));
   });
 
-  test('a student can still update their name and username', async () => {
-    await assertSucceeds(
-      updateDoc(doc(db('student'), 'users', 'student'), { name: 'Novo Nome', username: 'novo_nome' }),
-    );
+  // Changing the username needs a batch since BL-02: covered in usernames.test.js.
+  test('a student can still update their name', async () => {
+    await assertSucceeds(updateDoc(doc(db('student'), 'users', 'student'), { name: 'Novo Nome' }));
   });
 });
 
@@ -120,5 +143,34 @@ describe('AC3: teacher-only data', () => {
 
   test('a student cannot read another user profile', async () => {
     await assertFails(getDoc(doc(db('student'), 'users', 'teacher')));
+  });
+});
+
+describe('TC01 / TC02: nobody walks through the user list (BL-02)', () => {
+  // limit(1) is the attack from the code evaluation: walking the collection one at a time.
+  const firstUser = (uid) => getDocs(query(collectionRef(db(uid), 'users'), limit(1)));
+
+  test('a visitor cannot list users, not even one at a time', async () => {
+    await assertFails(firstUser(null));
+  });
+
+  test('a student cannot list users', async () => {
+    await assertFails(firstUser('student'));
+  });
+
+  test('a pending teacher cannot list users', async () => {
+    await assertFails(firstUser('pending'));
+  });
+
+  test('an approved teacher can list users', async () => {
+    await assertSucceeds(getDocs(collectionRef(db('teacher'), 'users')));
+  });
+
+  test('a visitor cannot list the legacy usuarios collection', async () => {
+    await assertFails(getDocs(query(collectionRef(db(null), 'usuarios'), limit(1))));
+  });
+
+  test('a signed-in user cannot read the legacy usuarios collection', async () => {
+    await assertFails(getDoc(doc(db('student'), 'usuarios', 'x')));
   });
 });

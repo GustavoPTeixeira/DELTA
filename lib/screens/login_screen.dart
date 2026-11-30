@@ -10,7 +10,7 @@ class LoginScreen extends StatefulWidget {
 }
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _identifierController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   late final AuthService _authService = widget.authService ?? AuthService();
 
@@ -19,7 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   void dispose() {
-    _identifierController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -27,7 +27,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final input = _identifierController.text.trim();
+    final email = _emailController.text.trim();
     final password = _passwordController.text;
 
     setState(() {
@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       await _authService.login(
-        identifier: input,
+        email: email,
         password: password,
       );
     } on AuthException catch (e) {
@@ -173,14 +173,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 40),
                 TextFormField(
-                  controller: _identifierController,
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
-                    labelText: 'Usuário ou E-mail',
-                    prefixIcon: Icon(Icons.person_outline),
+                    labelText: 'E-mail',
+                    prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: (text) {
                     if (text == null || text.trim().isEmpty) {
-                      return 'Informe seu usuário ou e-mail';
+                      return 'Informe seu e-mail';
+                    }
+                    // Students used to log in with a username: explain the change.
+                    if (!text.contains('@')) {
+                      return 'Use o e-mail do seu cadastro para entrar.';
                     }
                     return null;
                   },

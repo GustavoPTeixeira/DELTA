@@ -1,0 +1,12 @@
+{
+  "name": "delta-tools",
+  "private": true,
+  "description": "One-off admin scripts for DELTA (BL-02 username migration)",
+  "type": "module",
+  "scripts": {
+    "migrate-usernames": "node migrate_usernames.mjs"
+  },
+  "devDependencies": {
+    "firebase-admin": "^13.10.0"
+  }
+}

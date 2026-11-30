@@ -47,6 +47,19 @@ void main() {
       final doc = await firestore.collection('users').doc(created.uid).get();
       expect(doc.data()!['role'], 'student');
     });
+
+    test('sign-up reserves the username in usernames/{username} (BL-02)', () async {
+      final created = await service.register(
+        name: 'Maria Souza',
+        username: 'Maria',
+        email: 'maria@delta.edu',
+        password: 'segredo123',
+      );
+
+      final reserved = await firestore.collection('usernames').doc('maria').get();
+      expect(reserved.exists, isTrue);
+      expect(reserved.data(), {'uid': created.uid});
+    });
   });
 
   group('AuthService.watchUserProfile (BL-19)', () {
@@ -97,7 +110,7 @@ void main() {
             .thenThrow(FirebaseAuthException(code: code));
 
         await expectLater(
-          service.login(identifier: 'maria@delta.edu', password: 'errada'),
+          service.login(email: 'maria@delta.edu', password: 'errada'),
           throwsA(isA<AuthException>()
               .having((e) => e.message, 'message', genericError)),
         );
@@ -125,7 +138,7 @@ void main() {
     });
 
     test('login keeps leading and trailing spaces', () async {
-      await spyService.login(identifier: 'maria@delta.edu', password: ' minhaSenha ');
+      await spyService.login(email: 'maria@delta.edu', password: ' minhaSenha ');
       expect(spyAuth.lastPassword, ' minhaSenha ');
     });
   });
@@ -156,16 +169,23 @@ service cloud.firestore {
   });
 
   group('User-facing messages are pt-BR and reveal nothing (BL-01)', () {
-    test('an unknown username shows the same generic message as a wrong password', () async {
-      await expectLater(
-        service.login(identifier: 'fantasma', password: 'qualquer'),
-        throwsA(isA<AuthException>().having((e) => e.message, 'message',
-            'E-mail/usuário ou senha incorretos. Tente novamente.')),
-      );
+    test('login never reads Firestore before signing in (BL-02)', () async {
+      // Rules that refuse every read: if login still looked anything up, it would fail.
+      final lockedFirestore = FakeFirebaseFirestore(securityRules: '''
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} { allow read, write: if false; }
+  }
+}''');
+      final service = AuthService(auth: auth, firestore: lockedFirestore);
+
+      await service.login(email: 'maria@delta.edu', password: 'segredo123');
+      expect(auth.currentUser, isNotNull);
     });
 
     test('a taken username on sign-up is explained in pt-BR', () async {
-      await firestore.collection('users').doc('u1').set({'username': 'maria'});
+      // BL-02: a username is taken when usernames/{username} exists.
+      await firestore.collection('usernames').doc('maria').set({'uid': 'u1'});
 
       await expectLater(
         service.register(
@@ -182,7 +202,7 @@ service cloud.firestore {
               code: 'internal-error', message: 'An internal error has occurred.'));
 
       await expectLater(
-        service.login(identifier: 'maria@delta.edu', password: 'segredo123'),
+        service.login(email: 'maria@delta.edu', password: 'segredo123'),
         throwsA(isA<AuthException>().having((e) => e.message, 'message',
             'Ocorreu um erro inesperado. Tente novamente.')),
       );
@@ -194,10 +214,37 @@ service cloud.firestore {
           .thenThrow(FirebaseAuthException(code: 'network-request-failed'));
 
       await expectLater(
-        service.login(identifier: 'maria@delta.edu', password: 'segredo123'),
+        service.login(email: 'maria@delta.edu', password: 'segredo123'),
         throwsA(isA<AuthException>().having((e) => e.message, 'message',
             'Sem conexão com a internet. Verifique sua rede e tente novamente.')),
       );
+    });
+  });
+
+  group('Changing the username moves the reservation (BL-02)', () {
+    setUp(() async {
+      await firestore.collection('users').doc('ana').set({'name': 'Ana', 'username': 'ana'});
+      await firestore.collection('usernames').doc('ana').set({'uid': 'ana'});
+    });
+
+    test('renaming reserves the new name and frees the old one', () async {
+      await service.updateUserProfile(
+          uid: 'ana', name: 'Ana', username: 'ana.souza', currentUsername: 'ana');
+
+      final usernames = firestore.collection('usernames');
+      expect((await usernames.doc('ana.souza').get()).data(), {'uid': 'ana'});
+      expect((await usernames.doc('ana').get()).exists, isFalse);
+    });
+
+    test('renaming to a taken name is refused and keeps the old one', () async {
+      await firestore.collection('usernames').doc('joao').set({'uid': 'joao'});
+
+      await expectLater(
+        service.updateUserProfile(uid: 'ana', name: 'Ana', username: 'joao', currentUsername: 'ana'),
+        throwsA(isA<AuthException>().having((e) => e.message, 'message',
+            'O nome de usuário "@joao" já está em uso. Tente outro!')),
+      );
+      expect((await firestore.collection('usernames').doc('ana').get()).data(), {'uid': 'ana'});
     });
   });
 }
