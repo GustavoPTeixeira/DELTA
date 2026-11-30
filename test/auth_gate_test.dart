@@ -7,6 +7,7 @@ import 'package:delta_app/screens/pending_approval_screen.dart';
 import 'package:delta_app/screens/subjects_screen.dart';
 import 'package:delta_app/screens/teacher_home_screen.dart';
 import 'package:delta_app/services/auth_service.dart';
+import 'package:delta_app/services/content_repository.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -16,6 +17,12 @@ void main() {
   AuthService signedInAs(String uid) => AuthService(
     auth: MockFirebaseAuth(signedIn: true, mockUser: MockUser(uid: uid)),
     firestore: firestore,
+  );
+
+  // The student screen reads Firestore since BL-08: give it the same fake.
+  DeltaApp app(AuthService authService) => DeltaApp(
+    authService: authService,
+    contentRepository: ContentRepository(firestore: firestore),
   );
 
   Future<void> saveProfile(String uid, String role) {
@@ -37,7 +44,7 @@ void main() {
   group('AuthGate role routing (DEL-4 / BL-19)', () {
     testWidgets('AC1: a teacher lands on the teacher area', (tester) async {
       await saveProfile('t1', 'teacher');
-      await tester.pumpWidget(DeltaApp(authService: signedInAs('t1')));
+      await tester.pumpWidget(app(signedInAs('t1')));
       await pumpFrames(tester);
 
       expect(find.byType(TeacherHomeScreen), findsOneWidget);
@@ -46,7 +53,7 @@ void main() {
 
     testWidgets('AC2: a student lands on Matérias', (tester) async {
       await saveProfile('s1', 'student');
-      await tester.pumpWidget(DeltaApp(authService: signedInAs('s1')));
+      await tester.pumpWidget(app(signedInAs('s1')));
       await pumpFrames(tester);
 
       expect(find.byType(SubjectsScreen), findsOneWidget);
@@ -57,7 +64,7 @@ void main() {
       tester,
     ) async {
       await firestore.collection('users').doc('legacy').set({'name': 'Legacy'});
-      await tester.pumpWidget(DeltaApp(authService: signedInAs('legacy')));
+      await tester.pumpWidget(app(signedInAs('legacy')));
       await pumpFrames(tester);
 
       expect(find.byType(SubjectsScreen), findsOneWidget);
@@ -67,7 +74,7 @@ void main() {
       'AC4: a pending teacher sees "Aguardando aprovação", not the teacher area',
       (tester) async {
         await saveProfile('p1', 'teacher_pending');
-        await tester.pumpWidget(DeltaApp(authService: signedInAs('p1')));
+        await tester.pumpWidget(app(signedInAs('p1')));
         await pumpFrames(tester);
 
         expect(find.byType(PendingApprovalScreen), findsOneWidget);
@@ -80,7 +87,7 @@ void main() {
       'an admin promotion moves a pending teacher to the teacher area live',
       (tester) async {
         await saveProfile('p2', 'teacher_pending');
-        await tester.pumpWidget(DeltaApp(authService: signedInAs('p2')));
+        await tester.pumpWidget(app(signedInAs('p2')));
         await pumpFrames(tester);
         expect(find.byType(PendingApprovalScreen), findsOneWidget);
 
@@ -96,7 +103,7 @@ void main() {
     testWidgets(
       'sign-up race: waits for the profile instead of showing the student area',
       (tester) async {
-        await tester.pumpWidget(DeltaApp(authService: signedInAs('new')));
+        await tester.pumpWidget(app(signedInAs('new')));
         await pumpFrames(tester);
 
         expect(find.text('Preparando sua conta…'), findsOneWidget);
@@ -114,7 +121,7 @@ void main() {
         auth: MockFirebaseAuth(),
         firestore: firestore,
       );
-      await tester.pumpWidget(DeltaApp(authService: service));
+      await tester.pumpWidget(app(service));
       await pumpFrames(tester);
 
       expect(find.byType(LoginScreen), findsOneWidget);

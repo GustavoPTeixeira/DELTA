@@ -1,22 +1,29 @@
 import 'package:flutter/material.dart';
 
+import '../models/subject_model.dart';
 import '../services/auth_service.dart';
-import 'reading_screen.dart';
+import '../services/content_repository.dart';
+import '../widgets/error_view.dart';
 import 'profile_screen.dart';
+import 'subject_texts_screen.dart';
 
-class SubjectsScreen extends StatelessWidget {
-  const SubjectsScreen({super.key});
+/// "Matérias": the subjects come from Firestore (BL-08).
+class SubjectsScreen extends StatefulWidget {
+  /// Passed in so tests can use a fake Firestore; null in the real app.
+  final ContentRepository? contentRepository;
 
-  final List<String> subjects = const [
-    'Artes',
-    'Ciências',
-    'Educação Física',
-    'Geografia',
-    'História',
-    'Língua inglesa',
-    'Língua Portuguesa',
-    'Matemática',
-  ];
+  const SubjectsScreen({super.key, this.contentRepository});
+
+  @override
+  State<SubjectsScreen> createState() => _SubjectsScreenState();
+}
+
+class _SubjectsScreenState extends State<SubjectsScreen> {
+  late final ContentRepository _content =
+      widget.contentRepository ?? ContentRepository();
+
+  // Created once, not on every build (the same lesson as AuthGate).
+  late Stream<List<SubjectModel>> _subjects = _content.watchSubjects();
 
   @override
   Widget build(BuildContext context) {
@@ -48,33 +55,47 @@ class SubjectsScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView.builder(
-        itemCount: subjects.length,
-        itemBuilder: (context, index) {
-          return Column(
-            children: [
-              ListTile(
-                title: Text(
-                  subjects[index],
-                  style: const TextStyle(fontSize: 16),
-                ),
+      body: StreamBuilder<List<SubjectModel>>(
+        stream: _subjects,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return ErrorView(
+              message: 'Não foi possível carregar as matérias. Verifique sua conexão.',
+              // A new stream retries: the same trick as AuthGate.
+              onRetry: () =>
+                  setState(() => _subjects = _content.watchSubjects()),
+            );
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          final subjects = snapshot.data!;
+          return ListView.separated(
+            itemCount: subjects.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, index) {
+              final subject = subjects[index];
+              return ListTile(
+                title: Text(subject.name, style: const TextStyle(fontSize: 16)),
                 trailing: const Icon(
                   Icons.arrow_forward_ios,
                   size: 16,
                   color: Colors.grey,
                 ),
                 onTap: () {
-                  // Currently redirecting all subjects to the sample science reading text
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const ReadingScreen(),
+                      builder: (_) => SubjectTextsScreen(
+                        subject: subject,
+                        contentRepository: _content,
+                      ),
                     ),
                   );
                 },
-              ),
-              const Divider(height: 1),
-            ],
+              );
+            },
           );
         },
       ),
