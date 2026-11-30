@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/subject_model.dart';
 import '../services/auth_service.dart';
 import '../services/content_repository.dart';
+import '../services/reading_store.dart';
 import '../widgets/error_view.dart';
 import 'profile_screen.dart';
 import 'subject_texts_screen.dart';
@@ -12,7 +13,14 @@ class SubjectsScreen extends StatefulWidget {
   /// Passed in so tests can use a fake Firestore; null in the real app.
   final ContentRepository? contentRepository;
 
-  const SubjectsScreen({super.key, this.contentRepository});
+  /// Reading state of the signed-in student (unlocked texts, text size).
+  final ReadingStore readingStore;
+
+  const SubjectsScreen({
+    super.key,
+    this.contentRepository,
+    required this.readingStore,
+  });
 
   @override
   State<SubjectsScreen> createState() => _SubjectsScreenState();
@@ -90,6 +98,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                       builder: (_) => SubjectTextsScreen(
                         subject: subject,
                         contentRepository: _content,
+                        readingStore: widget.readingStore,
                       ),
                     ),
                   );

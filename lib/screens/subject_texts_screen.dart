@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/subject_model.dart';
 import '../models/text_model.dart';
 import '../services/content_repository.dart';
+import '../services/reading_store.dart';
 import '../widgets/error_view.dart';
 import 'reading_screen.dart';
 
@@ -10,11 +11,13 @@ import 'reading_screen.dart';
 class SubjectTextsScreen extends StatefulWidget {
   final SubjectModel subject;
   final ContentRepository contentRepository;
+  final ReadingStore readingStore;
 
   const SubjectTextsScreen({
     super.key,
     required this.subject,
     required this.contentRepository,
+    required this.readingStore,
   });
 
   @override
@@ -74,10 +77,15 @@ class _SubjectTextsScreenState extends State<SubjectTextsScreen> {
                 isThreeLine: true,
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 onTap: () {
-                  // 8c: the reading screen will receive this text.
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const ReadingScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => ReadingScreen(
+                        text: text,
+                        subjectName: widget.subject.name,
+                        readingStore: widget.readingStore,
+                      ),
+                    ),
                   );
                 },
               );

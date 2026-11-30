@@ -2,6 +2,7 @@ import 'package:delta_app/models/subject_model.dart';
 import 'package:delta_app/screens/subject_texts_screen.dart';
 import 'package:delta_app/screens/subjects_screen.dart';
 import 'package:delta_app/services/content_repository.dart';
+import 'package:delta_app/services/reading_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,7 +62,12 @@ void main() {
 
   Future<void> openSubjects(WidgetTester tester, ContentRepository repo) async {
     await tester.pumpWidget(
-      MaterialApp(home: SubjectsScreen(contentRepository: repo)),
+      MaterialApp(
+        home: SubjectsScreen(
+          contentRepository: repo,
+          readingStore: ReadingStore(userId: 'ana'),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
