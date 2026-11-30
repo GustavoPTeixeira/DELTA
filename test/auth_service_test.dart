@@ -3,8 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
-import 'package:flutter_application_1/models/user_model.dart';
-import 'package:flutter_application_1/services/auth_service.dart';
+import 'package:delta_app/models/user_model.dart';
+import 'package:delta_app/services/auth_service.dart';
 
 import 'helpers/delete_spy_auth.dart';
 import 'helpers/password_spy_auth.dart';

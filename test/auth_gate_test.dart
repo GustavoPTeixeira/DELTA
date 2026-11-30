@@ -1,12 +1,12 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/main.dart';
-import 'package:flutter_application_1/screens/login_screen.dart';
-import 'package:flutter_application_1/screens/pending_approval_screen.dart';
-import 'package:flutter_application_1/screens/subjects_screen.dart';
-import 'package:flutter_application_1/screens/teacher_home_screen.dart';
-import 'package:flutter_application_1/services/auth_service.dart';
+import 'package:delta_app/main.dart';
+import 'package:delta_app/screens/login_screen.dart';
+import 'package:delta_app/screens/pending_approval_screen.dart';
+import 'package:delta_app/screens/subjects_screen.dart';
+import 'package:delta_app/screens/teacher_home_screen.dart';
+import 'package:delta_app/services/auth_service.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;

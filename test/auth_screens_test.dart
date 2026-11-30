@@ -1,10 +1,10 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_application_1/models/user_model.dart';
-import 'package:flutter_application_1/screens/login_screen.dart';
-import 'package:flutter_application_1/screens/register_screen.dart';
-import 'package:flutter_application_1/services/auth_service.dart';
+import 'package:delta_app/models/user_model.dart';
+import 'package:delta_app/screens/login_screen.dart';
+import 'package:delta_app/screens/register_screen.dart';
+import 'package:delta_app/services/auth_service.dart';
 
 import 'helpers/password_spy_auth.dart';
 
