@@ -1,8 +1,12 @@
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_application_1/models/user_model.dart';
 import 'package:flutter_application_1/screens/login_screen.dart';
 import 'package:flutter_application_1/screens/register_screen.dart';
+import 'package:flutter_application_1/services/auth_service.dart';
+
+import 'helpers/password_spy_auth.dart';
 
 void main() {
   group('LoginScreen Widget Tests', () {
@@ -106,6 +110,19 @@ void main() {
 
       expect(find.byType(RegisterScreen), findsOneWidget);
       expect(find.text('Novo Cadastro'), findsOneWidget);
+    });
+
+    testWidgets('sends the password exactly as typed, spaces included (BL-01)', (tester) async {
+      final spyAuth = PasswordSpyAuth();
+      final service = AuthService(auth: spyAuth, firestore: FakeFirebaseFirestore());
+      await tester.pumpWidget(MaterialApp(home: LoginScreen(authService: service)));
+
+      await tester.enterText(find.widgetWithText(TextFormField, 'Usuário ou E-mail'), 'maria@delta.edu');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Senha'), ' minhaSenha ');
+      await tester.tap(find.text('LOGAR'));
+      await tester.pump();
+
+      expect(spyAuth.lastPassword, ' minhaSenha ');
     });
   });
 

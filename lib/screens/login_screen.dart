@@ -28,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final input = _identifierController.text.trim();
-    final password = _passwordController.text.trim();
+    final password = _passwordController.text;
 
     setState(() {
       _isLoading = true;
@@ -51,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erro inesperado: $e'),
+          content: const Text('Ocorreu um erro inesperado. Tente novamente.'),
           backgroundColor: Colors.red,
         ),
       );
@@ -140,7 +140,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Erro ao enviar e-mail: $e'),
+                      content: const Text(
+                          'Não foi possível enviar o e-mail de recuperação. Tente novamente.'),
                       backgroundColor: Colors.red,
                     ),
                   );

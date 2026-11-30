@@ -92,3 +92,25 @@ The code evaluation found six bugs in the authentication flow (RF1, RF2, RF3):
 - [ ] Screenshot of Firebase Console > Authentication after TC03 (no account created)
 - [ ] `flutter test` output with all tests passing
 - [ ] Confirmation of the test environment (Android/Emulator/Windows/Web)
+
+---
+
+### ✅ Status (2026-11-30)
+Bug 1 (sign-up race) and Scenario 6 (profile error screen) were fixed in BL-19. The other bugs were fixed test-first: each test failed on the old code before the fix.
+
+| ID | Status | How |
+|---|---|---|
+| **TC01 / TC02** | ✅ | Automated in BL-19 (`auth_gate_test`) |
+| **TC03** | ✅ | `auth_service_test`: fake Firestore with rules that refuse writes; the Auth user is deleted and a pt-BR message is shown |
+| **TC04 / TC05** | ✅ | `auth_service_test`: unknown username, `invalid-credential`, `wrong-password` and `user-not-found` all give the same generic message |
+| **TC06** | ✅ | `auth_service_test` (register and login) and `auth_screens_test` (login screen): the password reaches Firebase with its spaces |
+| **TC07** | ✅ | `UserModel` keeps `createdAt` null; the profile already shows "Não informada" for null |
+| **TC08** | ✅ | CT03 in `user_model_test` now expects `createdAt == null` |
+| **TC09** | ✅ | `invalid-credential` maps to the generic pt-BR message |
+| **TC10** | ✅ | `grep -E "occurred\|No user\|taken" lib/` finds nothing; no raw `$e` text on screen |
+
+**Also changed:** `invalid-email` and `network-request-failed` have pt-BR messages; unmapped Firebase errors show a generic pt-BR message and log the details with `debugPrint`.
+
+**⚠️ Side effect:** accounts created with spaces around the password had those spaces removed at sign-up. Those users must now type the password without the spaces, or reset it.
+
+**Manual evidence (videos and screenshots) not collected yet.**

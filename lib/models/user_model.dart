@@ -85,7 +85,8 @@ class UserModel {
     username: map['username'] as String? ?? '',
     email: map['email'] as String? ?? '',
     role: UserRole.fromString(map['role'] as String?),
-    createdAt: parsedDate ?? DateTime.now(), 
+    // Stays null when the field is missing (legacy users): the profile shows "Não informada".
+    createdAt: parsedDate,
   );
 }
 }

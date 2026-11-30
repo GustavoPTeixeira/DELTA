@@ -78,7 +78,16 @@ void main() {
       expect(user.email, '');
       expect(user.role, UserRole.student);
       expect(user.isTeacher, isFalse);
-      expect(user.createdAt, isNotNull);
+      // A missing createdAt stays null instead of becoming "today" (BL-01).
+      expect(user.createdAt, isNull);
+    });
+
+    test('keeps a real createdAt from Firestore (BL-01)', () {
+      final signUp = DateTime(2026, 3, 15, 10, 30);
+
+      final user = UserModel.fromMap({'createdAt': Timestamp.fromDate(signUp)}, 'u1');
+
+      expect(user.createdAt, signUp);
     });
 
     test('copyWith should update only specified fields and preserve existing ones', () {
