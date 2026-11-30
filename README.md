@@ -56,20 +56,31 @@ A versão atual do projeto modernizou o ecossistema original para uma arquitetur
 ## 📂 Estrutura de Pastas
 
 ```text
-lib/
-├── firebase_options.dart      # Configurações do Firebase multiplataforma
-├── main.dart                  # Ponto de entrada e ouvinte de estado de autenticação
-├── models/                    # Modelos de dados imutáveis
-│   ├── question_model.dart    # Estrutura de perguntas e alternativas
-│   └── user_model.dart        # Dados do aluno
-├── screens/                   # Interfaces de usuário (telas)
-│   ├── login_screen.dart      # Tela de login (RF2)
-│   ├── register_screen.dart   # Tela de cadastro (RF1)
-│   ├── subjects_screen.dart   # Listagem de matérias
-│   ├── reading_screen.dart    # Leitura de textos científicos (RF4)
-│   └── question_screen.dart   # Questionário interativo (RF5)
-└── services/                  # Camada de comunicação externa e lógica de negócio
-    └── auth_service.dart      # Serviços de autenticação e Firestore
+.
+├── lib/
+│   ├── main.dart                      # Ponto de entrada; o AuthGate escolhe a tela pelo perfil
+│   ├── firebase_options.dart          # Configuração do Firebase (gerado pelo FlutterFire)
+│   ├── models/
+│   │   ├── question_model.dart        # Perguntas e alternativas
+│   │   └── user_model.dart            # Perfil e papéis (aluno, professor pendente, professor)
+│   ├── screens/
+│   │   ├── login_screen.dart          # Login por e-mail (RF2)
+│   │   ├── register_screen.dart       # Cadastro (RF1)
+│   │   ├── pending_approval_screen.dart  # "Aguardando aprovação" (professor)
+│   │   ├── profile_screen.dart        # Perfil do usuário (RF3)
+│   │   ├── subjects_screen.dart       # Matérias
+│   │   ├── reading_screen.dart        # Leitura (RF4)
+│   │   ├── question_screen.dart       # Questionário (RF5)
+│   │   └── teacher_home_screen.dart   # Área do Professor
+│   └── services/
+│       └── auth_service.dart          # Autenticação, perfis e nomes de usuário
+├── test/                              # Testes de unidade e de widget (Firebase falso)
+│   └── helpers/                       # "Espiões" usados nos testes
+├── firestore.rules                    # Regras de segurança do Firestore
+├── firestore_tests/                   # Testes das regras no emulador
+├── tool/                              # Scripts: seed do emulador e migração de usernames
+├── docs/                              # Backlog, tickets e fluxo de QA
+└── .github/                           # CI (GitHub Actions) e modelos de issue e PR
 ```
 
 ---
@@ -83,10 +94,10 @@ lib/
 ### Passos:
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/GustavoPTeixeira/delta_app.git
+git clone https://github.com/GustavoPTeixeira/DELTA.git
 
-# 2. Acesse a pasta do projeto Flutter
-cd delta_app/flutter_application_1
+# 2. Acesse a pasta do projeto
+cd DELTA
 
 # 3. Baixe as dependências do pubspec
 flutter pub get
@@ -132,6 +143,9 @@ flutter test
 npm --prefix firestore_tests install   # só na primeira vez
 npm --prefix firestore_tests test
 ```
+
+Os mesmos comandos rodam automaticamente no **GitHub Actions** a cada PR ([ci.yml](.github/workflows/ci.yml)),
+junto com a verificação de formatação: rode `dart format .` antes de commitar (ou ative "Format on Save").
 
 ---
 

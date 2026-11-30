@@ -107,7 +107,7 @@ DELTA's users are 9th-grade students. They are minors, and their personal data i
 | **TC07** | ✅ | `auth_service_test`: login with e-mail never reads Firestore |
 | **TC08** | ✅ | `auth_service_test`: a taken username gives the pt-BR message |
 | **TC09** | ✅ | `usernames.test.js` + `auth_service_test`: renaming reserves the new name and frees the old one in one batch |
-| **TC10** | ⬜ | `tool/migrate_usernames.mjs` tested on the emulators; production audit: 1 profile, 1 name to reserve, no conflicts. `--apply` runs right before the rules deploy |
+| **TC10** | ✅ | `tool/migrate_usernames.mjs` tested on the emulators; in production (2026-11-30) the audit found 1 profile and no conflicts, `--apply` reserved 1 name, then the rules were deployed. Unauthenticated `list` on `users`, `usernames` and `usuarios` returns `PERMISSION_DENIED` |
 
 **Tests:** 42 rules tests (emulator) and 43 Dart tests pass.
-**Before merging:** run `node tool/migrate_usernames.mjs --apply`, then `firebase deploy --only firestore:rules`, then merge.
+**Released 2026-11-30:** `--apply` (1 name), rules deployed, PR #13 merged.

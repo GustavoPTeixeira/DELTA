@@ -57,8 +57,8 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 **Phase 1 · Make what exists correct**
 - [x] **BL-05:** app connects with `--dart-define=USE_EMULATORS=true` · seed script `tool/seed_emulator.dart` · VS Code launch configs · README section · `delta-dev` postponed to BL-14
 - [x] **BL-01:** `invalid-credentials` → `invalid-credential` · stop trimming passwords · delete the Auth user if the profile write fails · no fake `createdAt` · pt-BR messages and one generic login error
-- [ ] **BL-02:** ✅ login by e-mail only (decided 2026-11-30) · ✅ close the unauthenticated `list` on `users` · ✅ atomic `usernames/{username}` · ✅ legacy test accounts deleted · ⬜ migration `--apply` + rules deploy + merge
-- [ ] **BL-03:** CI runs `flutter analyze` + `flutter test` on every PR · rename the package to `delta_app`
+- [x] **BL-02:** ✅ login by e-mail only (decided 2026-11-30) · ✅ close the unauthenticated `list` on `users` · ✅ atomic `usernames/{username}` · ✅ legacy test accounts deleted · ✅ migration `--apply` + rules deploy + PR #13 merged
+- [ ] **BL-03:** ✅ rename the package to `delta_app` · ✅ project formatted · ✅ CI workflow (Flutter + rules jobs) · ✅ README tree · ⬜ red CI proof (TC01/TC02) · ⬜ branch protection
 
 **Phase 2 · Student learning loop**
 - [ ] **BL-08:** models + `ContentRepository` · seed script with the TCC texts · subjects → texts → reading → quiz (5 × 5) · quiz unlocks after reading · result screen with the grade · rules + tests · ❓ review the questions with the advisor
@@ -83,18 +83,17 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
+| BL-03 | CI pipeline (Flutter + Firestore rules jobs), package renamed to delta_app, project formatted, README tree | Chore | 2 | 1 | — | [03](tickets/03-ci-and-package-rename.md) | DEL-16 |
 
 ## 🧪 In QA
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-02 | Login by e-mail only, unique usernames (`usernames/{username}`, atomic batch), user list closed, `usuarios` closed, migration script. 42 rules + 43 Dart tests. Before merging: `--apply` + rules deploy | Story | 5 | 1 | BL-01 | [02](tickets/02-security-rules-hardening.md) | DEL-18 |
 
 ## 📋 Ready — Phase 1
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-03 | CI pipeline and rename the package to delta_app | Chore | 2 | 1 | — | [03](tickets/03-ci-and-package-rename.md) | DEL-16 |
 
 ## 🗂️ Backlog
 
@@ -124,6 +123,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | PR | Merged into | Was (Jira) |
 |---|---|---|---|---|
+| BL-02 | Login by e-mail only, unique usernames (`usernames/{username}`, atomic batch), user list and `usuarios` closed, migration applied and rules deployed | #13 | `main` (2026-11-30) | DEL-18 |
 | BL-01 | Fix bugs in the sign-up, login and profile flows: error codes, password trim, orphaned accounts, fake `createdAt`, pt-BR messages (manual evidence not collected) | #12 | `main` (2026-11-30) | DEL-17 |
 | BL-05 | Local Emulator Suite: app connection, seed script, launch configs, README (`delta-dev` postponed to BL-14; TC01 and TC04 not run) | #11 | `main` (2026-11-27) | — |
 | BL-00 | Repo housekeeping: PRs straight into `main`, merged branches deleted, `docs/` versioned | #10 | `main` (2026-11-27) | — |

@@ -1,0 +1,6 @@
+# Commits that only reformat code. git blame and GitHub skip them, so each line
+# still shows the commit that really changed it.
+# Local setup (once): git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style(BL-03): format the whole project with dart format
+219d0c4c4703e24d07f918c6a682ca23f5ac3a22
