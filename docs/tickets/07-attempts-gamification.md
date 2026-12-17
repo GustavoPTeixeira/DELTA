@@ -47,6 +47,10 @@ users/{uid}
    - attempt history (`HistoryItem`), newest first; tapping one opens its result
    - the profile has no "Meu progresso" tab
 7. Unit tests for `levelFor`, points, streak and goal progress.
+8. **Moved from BL-08 (decided 2026-12-17)**, because it needs the progress this ticket saves:
+   - **Matérias:** "N de M lidos" and a progress bar on each subject; the **"Continue lendo"** card at the top opens the last text in progress and disappears when nothing is in progress
+   - **Textos da matéria:** the first chip on each text shows "Lendo · 38%", "Novo" or the best score
+   - **Leitura:** reopening a text continues at the saved position
 
 ---
 
@@ -97,6 +101,8 @@ users/{uid}
 | **TC10** | Unit tests for points, levels, streak and goal | Automated | Expected values |
 | **TC11** | Closing the app on the result screen | Edge | Attempt already saved on reopen |
 | **TC12** | Progresso tab with 340 points | UI review | Level track on Feixe, 40% of the way to Prisma |
+| **TC13** | "Continue lendo" (was BL-08 TC15) | Happy path | Shows the text in progress and opens at the saved position; disappears when nothing is in progress |
+| **TC14** | "N de M lidos" on a subject | Happy path | Counts the texts with a finished attempt |
 
 ---
 

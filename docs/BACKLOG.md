@@ -83,7 +83,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI. Split into 5 PRs: 8a data layer (in review), 8b–8e screens | Story | 8 | 2 | BL-02 ✅ | [06](tickets/06-firestore-content-model.md) | DEL-12 |
+| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI. 5 PRs: 8a #17, 8b #18, 8c #19, 8d #20 merged; 8e in review. Progress items moved to BL-09 | Story | 8 | 2 | BL-02 ✅ | [06](tickets/06-firestore-content-model.md) | DEL-12 |
 
 ## 🧪 In QA
 

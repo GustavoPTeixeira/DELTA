@@ -9,6 +9,10 @@ import 'reading_screen.dart';
 
 /// "Textos da matéria": the published texts of one subject (BL-08).
 class SubjectTextsScreen extends StatefulWidget {
+  /// The route's name, so the result screen can go back to it with popUntil
+  /// without knowing how many screens are in between.
+  static const routeName = '/textos';
+
   final SubjectModel subject;
   final ContentRepository contentRepository;
   final ReadingStore readingStore;

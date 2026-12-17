@@ -4,6 +4,7 @@ import '../logic/quiz_session.dart';
 import '../models/question_model.dart';
 import '../models/text_model.dart';
 import '../services/content_repository.dart';
+import '../services/reading_store.dart';
 import '../widgets/error_view.dart';
 import 'result_screen.dart';
 
@@ -14,11 +15,15 @@ class QuizScreen extends StatefulWidget {
   final String subjectName;
   final ContentRepository contentRepository;
 
+  /// Passed on to the result, so "Próximo texto" opens the next reading.
+  final ReadingStore readingStore;
+
   const QuizScreen({
     super.key,
     required this.text,
     required this.subjectName,
     required this.contentRepository,
+    required this.readingStore,
   });
 
   @override
@@ -53,9 +58,11 @@ class _QuizScreenState extends State<QuizScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => ResultScreen(
-          textTitle: widget.text.title,
-          correct: session.correctCount,
-          total: session.questions.length,
+          session: session,
+          text: widget.text,
+          subjectName: widget.subjectName,
+          contentRepository: widget.contentRepository,
+          readingStore: widget.readingStore,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:delta_app/models/text_model.dart';
 import 'package:delta_app/screens/quiz_screen.dart';
 import 'package:delta_app/screens/result_screen.dart';
 import 'package:delta_app/services/content_repository.dart';
+import 'package:delta_app/services/reading_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,6 +74,7 @@ void main() {
                       text: text,
                       subjectName: 'Língua Portuguesa',
                       contentRepository: repository,
+                      readingStore: ReadingStore(userId: 'ana'),
                     ),
                   ),
                 ),
@@ -157,7 +159,8 @@ void main() {
     }
 
     expect(find.byType(ResultScreen), findsOneWidget);
-    expect(find.text('Você acertou 4 de 5'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
+    expect(find.text('Nota 8,0'), findsOneWidget);
   });
 
   testWidgets('leaving mid-quiz asks first; "Continuar respondendo" stays', (
