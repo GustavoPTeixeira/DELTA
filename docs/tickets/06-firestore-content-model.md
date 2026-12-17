@@ -143,8 +143,8 @@ subjects/{subjectId}/texts/{textId}/questions/{questionId}
 |---|---|---|
 | **8a** | Models (`SubjectModel`, `TextModel`, `QuestionModel` with `order`), `ContentRepository`, rules for `subjects/…/texts/…/questions`, seed `tool/seed_content.mjs` + `tool/content/` | ✅ #17 · released 2026-11-30 (rules deployed, content seeded in production) |
 | **8b** | Matérias from Firestore + Textos da matéria (credit, empty state, error) | ✅ #18: TC01 ✅ TC03 ✅ TC10 ✅ TC11 ✅ (`content_screens_test`) |
-| **8c** | Reading from Firestore + quiz locked until the end + "Aa" | 🧪 in review: Scenario 1 ✅ Scenario 2 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC16 ✅ (`reading_screen_test`, `reading_store_test`, `reading_progress_test`) |
-| 8d | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | ⬜ |
+| **8c** | Reading from Firestore + quiz locked until the end + "Aa" | ✅ #19: Scenario 1 ✅ Scenario 2 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC16 ✅ (`reading_screen_test`, `reading_store_test`, `reading_progress_test`) |
+| **8d** | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | 🧪 in review: Scenario 3 ✅ TC07 ✅ TC17 ✅ (`quiz_screen_test`, `quiz_session_test`) |
 | 8e | Result (`formatNota`, review, Refazer, Próximo texto) + Continue lendo | ⬜ |
 
 All UI is plain Material until BL-07 (working agreement).
@@ -163,3 +163,5 @@ All UI is plain Material until BL-07 (working agreement).
 **8b notes:** offline, a Firestore listener answers from the device's cache instead of failing, and an empty cache looks like "no content". `ContentRepository` turns "empty and from cache" into `ContentOfflineException`, so the screens show `ErrorView` with "Tentar novamente" (TC11). "N de M lidos", "Continue lendo" and the per-text chips need reading progress and come with 8c/8e. The "5 questões" chip waits until the number of questions per text is stored (the rules check 5 alternatives per question, not 5 questions per text).
 
 **8c notes:** the unlock rules are pure functions in `lib/logic/reading_progress.dart` (`readingProgress`, `reachedEndOfText` with a 24 px tolerance, `minutesLeft`). `ReadingStore` (`shared_preferences`) saves the unlocked texts and the text size **per student**, because school tablets may be shared. "Responder questionário" still opens the hard-coded quiz until 8d. The drop cap, Literata and the "filling" button are visual and wait for BL-07.
+
+**8d notes:** the quiz rules live in `lib/logic/quiz_session.dart` (`QuizSession`: select, confirm, next, correct count, correct letter), and `quiz_screen.dart` replaces the old `question_screen.dart` with its 3 hard-coded questions. The feedback says "Boa! Você acertou." for now; "+10 pontos" is added in BL-09, when points are saved. `ResultScreen` is minimal ("Você acertou X de 5" + "Voltar às matérias"); 8e adds the grade, the review, "Refazer" and "Próximo texto". The TC07 test caught a real bug: the confirm button was outside the `FutureBuilder`, so it didn't appear until the first tap.

@@ -1,0 +1,206 @@
+import 'package:delta_app/models/question_model.dart';
+import 'package:delta_app/models/text_model.dart';
+import 'package:delta_app/screens/quiz_screen.dart';
+import 'package:delta_app/screens/result_screen.dart';
+import 'package:delta_app/services/content_repository.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Fails the first time the questions are loaded, then works.
+class FlakyQuestionsRepository extends ContentRepository {
+  FlakyQuestionsRepository({required super.firestore});
+
+  int attempts = 0;
+
+  @override
+  Future<List<QuestionModel>> getQuestions(String subjectId, String textId) {
+    attempts++;
+    if (attempts == 1) return Future.error(Exception('offline'));
+    return super.getQuestions(subjectId, textId);
+  }
+}
+
+void main() {
+  const text = TextModel(
+    id: 'nova-lingua-brasileira',
+    subjectId: 'lingua-portuguesa',
+    title: 'Nova língua brasileira',
+    body: 'Texto.',
+    author: 'Valentina Leite',
+    source: 'Ciência Hoje das Crianças',
+    readingTimeMin: 3,
+    order: 1,
+    status: 'published',
+  );
+  // Correct letters: B, D, A, C, E (like the real content).
+  const correct = [1, 3, 0, 2, 4];
+
+  late FakeFirebaseFirestore firestore;
+
+  setUp(() async {
+    firestore = FakeFirebaseFirestore();
+    final questions = firestore
+        .collection('subjects/lingua-portuguesa/texts')
+        .doc('nova-lingua-brasileira')
+        .collection('questions');
+    for (var i = 0; i < 5; i++) {
+      await questions.doc('q${i + 1}').set({
+        'order': i + 1,
+        'statement': 'Enunciado da questão ${i + 1}',
+        'options': [
+          for (final l in 'ABCDE'.split('')) 'Alternativa $l${i + 1}',
+        ],
+        'correctOptionIndex': correct[i],
+        'explanation': 'Explicação da questão ${i + 1}.',
+      });
+    }
+  });
+
+  /// Opens the quiz on top of another screen, like the app does.
+  Future<void> openQuiz(WidgetTester tester, {ContentRepository? repo}) async {
+    final repository = repo ?? ContentRepository(firestore: firestore);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => QuizScreen(
+                      text: text,
+                      subjectName: 'Língua Portuguesa',
+                      contentRepository: repository,
+                    ),
+                  ),
+                ),
+                child: const Text('Abrir questionário'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Abrir questionário'));
+    await tester.pumpAndSettle();
+  }
+
+  ElevatedButton mainButton(WidgetTester tester) =>
+      tester.widget<ElevatedButton>(find.byType(ElevatedButton));
+
+  /// Chooses an alternative by its letter (A–E) and confirms it.
+  Future<void> answer(WidgetTester tester, int option) async {
+    await tester.tap(find.text('ABCDE'[option]));
+    await tester.pump();
+    await tester.tap(find.text('Confirmar resposta'));
+    await tester.pump();
+  }
+
+  testWidgets('Scenario 3: shows "Questão 1 de 5" and 5 alternatives A–E', (
+    tester,
+  ) async {
+    await openQuiz(tester);
+
+    expect(find.text('Questão 1 de 5'), findsOneWidget);
+    expect(find.text('Enunciado da questão 1'), findsOneWidget);
+    for (final letter in 'ABCDE'.split('')) {
+      expect(find.text(letter), findsOneWidget);
+      expect(find.text('Alternativa ${letter}1'), findsOneWidget);
+    }
+  });
+
+  testWidgets('TC07: "Confirmar resposta" is disabled until a choice', (
+    tester,
+  ) async {
+    await openQuiz(tester);
+    expect(mainButton(tester).onPressed, isNull);
+
+    await tester.tap(find.text('C'));
+    await tester.pump();
+    expect(mainButton(tester).onPressed, isNotNull);
+  });
+
+  testWidgets(
+    'TC17: a wrong answer shows the sentence, ✕ and the explanation',
+    (tester) async {
+      await openQuiz(tester);
+      await answer(tester, 0); // correct is B
+
+      expect(find.text('Quase! A resposta certa é a B.'), findsOneWidget);
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text('Explicação da questão 1.'), findsOneWidget);
+      expect(find.text('Próxima questão'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a right answer shows "Boa! Você acertou." and ✓', (
+    tester,
+  ) async {
+    await openQuiz(tester);
+    await answer(tester, 1);
+
+    expect(find.text('Boa! Você acertou.'), findsOneWidget);
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsNothing);
+  });
+
+  testWidgets('answering all 5 leads to the result: 4 of 5', (tester) async {
+    await openQuiz(tester);
+    for (var i = 0; i < 5; i++) {
+      // The last one is wrong on purpose.
+      await answer(tester, i < 4 ? correct[i] : 0);
+      await tester.tap(find.text(i < 4 ? 'Próxima questão' : 'Ver resultado'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.byType(ResultScreen), findsOneWidget);
+    expect(find.text('Você acertou 4 de 5'), findsOneWidget);
+  });
+
+  testWidgets('leaving mid-quiz asks first; "Continuar respondendo" stays', (
+    tester,
+  ) async {
+    await openQuiz(tester);
+    await answer(tester, 1);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Sair do questionário?'), findsOneWidget);
+
+    await tester.tap(find.text('Continuar respondendo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuizScreen), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sair'));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuizScreen), findsNothing);
+  });
+
+  testWidgets('a loading error shows a retry, and retrying loads the quiz', (
+    tester,
+  ) async {
+    final flaky = FlakyQuestionsRepository(firestore: firestore);
+    await openQuiz(tester, repo: flaky);
+
+    expect(find.text('Tentar novamente'), findsOneWidget);
+    await tester.tap(find.text('Tentar novamente'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Questão 1 de 5'), findsOneWidget);
+    expect(flaky.attempts, 2);
+  });
+
+  testWidgets('a text without questions says so', (tester) async {
+    await openQuiz(
+      tester,
+      repo: ContentRepository(firestore: FakeFirebaseFirestore()),
+    );
+
+    expect(find.text('Este texto ainda não tem questões.'), findsOneWidget);
+  });
+}

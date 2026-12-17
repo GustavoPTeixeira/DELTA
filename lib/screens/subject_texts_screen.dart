@@ -84,6 +84,7 @@ class _SubjectTextsScreenState extends State<SubjectTextsScreen> {
                         text: text,
                         subjectName: widget.subject.name,
                         readingStore: widget.readingStore,
+                        contentRepository: widget.contentRepository,
                       ),
                     ),
                   );

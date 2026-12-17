@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../logic/reading_progress.dart';
 import '../models/text_model.dart';
+import '../services/content_repository.dart';
 import '../services/reading_store.dart';
-import 'question_screen.dart';
+import 'quiz_screen.dart';
 
 /// "Leitura" (BL-08, RF4): the text from Firestore. The quiz unlocks only
 /// after reading to the end (RF5 pre-condition).
@@ -11,12 +12,14 @@ class ReadingScreen extends StatefulWidget {
   final TextModel text;
   final String subjectName;
   final ReadingStore readingStore;
+  final ContentRepository contentRepository;
 
   const ReadingScreen({
     super.key,
     required this.text,
     required this.subjectName,
     required this.readingStore,
+    required this.contentRepository,
   });
 
   @override
@@ -78,11 +81,14 @@ class _ReadingScreenState extends State<ReadingScreen> {
   }
 
   void _openQuiz() {
-    // 8d: the quiz will receive this text's 5 questions from Firestore.
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => QuestionScreen(title: widget.subjectName),
+        builder: (_) => QuizScreen(
+          text: widget.text,
+          subjectName: widget.subjectName,
+          contentRepository: widget.contentRepository,
+        ),
       ),
     );
   }
