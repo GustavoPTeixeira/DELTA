@@ -88,6 +88,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
           text: widget.text,
           subjectName: widget.subjectName,
           contentRepository: widget.contentRepository,
+          readingStore: widget.readingStore,
         ),
       ),
     );

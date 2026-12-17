@@ -95,6 +95,9 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
+                      settings: const RouteSettings(
+                        name: SubjectTextsScreen.routeName,
+                      ),
                       builder: (_) => SubjectTextsScreen(
                         subject: subject,
                         contentRepository: _content,

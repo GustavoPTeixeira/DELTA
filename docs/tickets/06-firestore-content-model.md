@@ -144,8 +144,8 @@ subjects/{subjectId}/texts/{textId}/questions/{questionId}
 | **8a** | Models (`SubjectModel`, `TextModel`, `QuestionModel` with `order`), `ContentRepository`, rules for `subjects/…/texts/…/questions`, seed `tool/seed_content.mjs` + `tool/content/` | ✅ #17 · released 2026-11-30 (rules deployed, content seeded in production) |
 | **8b** | Matérias from Firestore + Textos da matéria (credit, empty state, error) | ✅ #18: TC01 ✅ TC03 ✅ TC10 ✅ TC11 ✅ (`content_screens_test`) |
 | **8c** | Reading from Firestore + quiz locked until the end + "Aa" | ✅ #19: Scenario 1 ✅ Scenario 2 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC16 ✅ (`reading_screen_test`, `reading_store_test`, `reading_progress_test`) |
-| **8d** | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | 🧪 in review: Scenario 3 ✅ TC07 ✅ TC17 ✅ (`quiz_screen_test`, `quiz_session_test`) |
-| 8e | Result (`formatNota`, review, Refazer, Próximo texto) + Continue lendo | ⬜ |
+| **8d** | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | ✅ #20: Scenario 3 ✅ TC07 ✅ TC17 ✅ (`quiz_screen_test`, `quiz_session_test`) |
+| **8e** | Result (`formatNota`, headline, review with "Rever", Refazer, Próximo texto) | 🧪 in review: TC02 ✅ TC08 ✅ TC09 ✅ TC18 ✅ (`grading_test`, `result_screen_test`, `student_flow_test`). TC15 ("Continue lendo") moved to BL-09 |
 
 All UI is plain Material until BL-07 (working agreement).
 
@@ -165,3 +165,7 @@ All UI is plain Material until BL-07 (working agreement).
 **8c notes:** the unlock rules are pure functions in `lib/logic/reading_progress.dart` (`readingProgress`, `reachedEndOfText` with a 24 px tolerance, `minutesLeft`). `ReadingStore` (`shared_preferences`) saves the unlocked texts and the text size **per student**, because school tablets may be shared. "Responder questionário" still opens the hard-coded quiz until 8d. The drop cap, Literata and the "filling" button are visual and wait for BL-07.
 
 **8d notes:** the quiz rules live in `lib/logic/quiz_session.dart` (`QuizSession`: select, confirm, next, correct count, correct letter), and `quiz_screen.dart` replaces the old `question_screen.dart` with its 3 hard-coded questions. The feedback says "Boa! Você acertou." for now; "+10 pontos" is added in BL-09, when points are saved. `ResultScreen` is minimal ("Você acertou X de 5" + "Voltar às matérias"); 8e adds the grade, the review, "Refazer" and "Próximo texto". The TC07 test caught a real bug: the confirm button was outside the `FutureBuilder`, so it didn't appear until the first tap.
+
+**8e notes:** `lib/logic/grading.dart` holds `formatNota` (0–10 with a decimal comma) and `resultHeadline` ("Mandou bem" ≥ 80%, "Bom trabalho" 60–79%, "Vale revisar o texto" < 60%). The result screen receives the whole `QuizSession`, so it can review each question. The texts screen has a route name (`/textos`), so "Próximo texto" and "Voltar aos textos" use `popUntil` without knowing how many screens are in between. `student_flow_test` walks the whole path (Matérias → Textos → Leitura → Questionário → Resultado → Próximo texto) on the fake Firestore.
+
+**Moved to BL-09 (decided 2026-12-17):** "Continue lendo", "N de M lidos" with the progress bar per subject, the "Lendo · 38%" / "Novo" / best-score chips and reopening a text at the saved position (TC15). They need the reading progress that BL-09 saves in Firestore, which also feeds the teacher dashboard (BL-12).
