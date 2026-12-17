@@ -28,6 +28,10 @@ class UserModel {
   final UserRole role;
   final DateTime? createdAt;
 
+  /// Texts per week the student wants to read (BL-09), 1 to 7. It isn't in
+  /// toMap: sign-up doesn't write it; the student sets it later.
+  final int weeklyGoal;
+
   const UserModel({
     required this.uid,
     required this.name,
@@ -35,6 +39,7 @@ class UserModel {
     required this.email,
     this.role = UserRole.student,
     this.createdAt,
+    this.weeklyGoal = 3,
   });
 
   bool get isTeacher => role == UserRole.teacher;
@@ -47,6 +52,7 @@ class UserModel {
     String? email,
     UserRole? role,
     DateTime? createdAt,
+    int? weeklyGoal,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -55,6 +61,7 @@ class UserModel {
       email: email ?? this.email,
       role: role ?? this.role,
       createdAt: createdAt ?? this.createdAt,
+      weeklyGoal: weeklyGoal ?? this.weeklyGoal,
     );
   }
 
@@ -87,6 +94,7 @@ class UserModel {
       role: UserRole.fromString(map['role'] as String?),
       // Stays null when the field is missing (legacy users): the profile shows "Não informada".
       createdAt: parsedDate,
+      weeklyGoal: (map['weeklyGoal'] as num?)?.toInt() ?? 3,
     );
   }
 }

@@ -112,3 +112,19 @@ users/{uid}
 - [ ] Output of the rules test suite (TC08 and TC09)
 - [ ] Record of the level validation with the advisor
 - [ ] Confirmation of the test environment (Android/Emulator/Windows/Web)
+
+---
+
+### 🔨 Status: split into 4 PRs (decided 2026-12-17)
+| PR | Scope | Status |
+|---|---|---|
+| **9a** | Data and rules: `AttemptModel`, `ProgressRepository` (save, history, weekly goal), `UserModel.weeklyGoal`, rules for `users/{uid}/attempts` and `weeklyGoal`; the game rules in `lib/logic/gamification.dart` | 🧪 in review: TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ TC10 ✅ TC12 (math) ✅ |
+| 9b | Save the attempt when the result opens; "+N pontos" on the result and "Boa! +10 pontos" in the quiz | ⬜ |
+| 9c | Progresso screen (summary, level track, history), opened from an icon on Matérias until BL-07 adds the bottom bar | ⬜ |
+| 9d | Progress on the screens: points card + weekly goal, "N de M lidos", "Continue lendo", text chips, reopen at the saved position (stored in Firestore when leaving the reading screen) | ⬜ |
+
+**Decisions (2026-12-17):** points and levels stay in one constants file (`gamification.dart`) and still need the advisor's validation before the pilot. The streak stays alive through the current day: it only breaks after a whole day without an attempt.
+
+**Known limit:** the rules make each attempt *coherent* (points = right answers × 10, answers = number of questions, server time), but not *honest*: students can read the correct answers, so someone who programs could save "5 de 5". Preventing that needs the server to grade the quiz (a Cloud Function, Blaze plan). Accepted for the TCC pilot.
+
+**Teachers:** for now any approved teacher can read any student's attempts; BL-11 (classes) narrows it to their own classes.

@@ -145,7 +145,7 @@ subjects/{subjectId}/texts/{textId}/questions/{questionId}
 | **8b** | Matérias from Firestore + Textos da matéria (credit, empty state, error) | ✅ #18: TC01 ✅ TC03 ✅ TC10 ✅ TC11 ✅ (`content_screens_test`) |
 | **8c** | Reading from Firestore + quiz locked until the end + "Aa" | ✅ #19: Scenario 1 ✅ Scenario 2 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC16 ✅ (`reading_screen_test`, `reading_store_test`, `reading_progress_test`) |
 | **8d** | Quiz 5 × 5 from Firestore (confirm, ✓/✕ + sentence + explanation, leave confirmation) | ✅ #20: Scenario 3 ✅ TC07 ✅ TC17 ✅ (`quiz_screen_test`, `quiz_session_test`) |
-| **8e** | Result (`formatNota`, headline, review with "Rever", Refazer, Próximo texto) | 🧪 in review: TC02 ✅ TC08 ✅ TC09 ✅ TC18 ✅ (`grading_test`, `result_screen_test`, `student_flow_test`). TC15 ("Continue lendo") moved to BL-09 |
+| **8e** | Result (`formatNota`, headline, review with "Rever", Refazer, Próximo texto) | ✅ #21: TC02 ✅ TC08 ✅ TC09 ✅ TC18 ✅ (`grading_test`, `result_screen_test`, `student_flow_test`). TC15 ("Continue lendo") moved to BL-09 |
 
 All UI is plain Material until BL-07 (working agreement).
 

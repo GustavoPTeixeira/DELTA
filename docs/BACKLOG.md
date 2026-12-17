@@ -61,8 +61,8 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 - [x] **BL-03:** ✅ rename the package to `delta_app` · ✅ project formatted · ✅ CI workflow (Flutter + rules jobs) · ✅ README tree · ✅ red CI proof (TC01/TC02, PR #15) · ✅ branch protection
 
 **Phase 2 · Student learning loop**
-- [ ] **BL-08:** models + `ContentRepository` · seed script with the TCC texts · subjects → texts → reading → quiz (5 × 5) · quiz unlocks after reading · result screen with the grade · rules + tests · ❓ review the questions with the advisor
-- [ ] **BL-09:** save attempts · points · levels · streak · weekly goal · progress screen · unit tests · ❓ validate the levels with the advisor
+- [x] **BL-08:** ✅ models + `ContentRepository` · ✅ content seed (TCC text + 5 questions, in production) · ✅ subjects → texts → reading → quiz (5 × 5) · ✅ quiz unlocks after reading · ✅ result screen with the grade · ✅ rules + tests · ❓ review the questions with the advisor
+- [ ] **BL-09:** ⬜ 9a data, rules and game math (in review) · ⬜ 9b save the result · ⬜ 9c Progresso screen · ⬜ 9d progress on the screens (incl. "Continue lendo", moved from BL-08) · ❓ validate the levels with the advisor
 
 **Phase 3 · Teacher**
 - [ ] **BL-11:** classes with a 6-character join code · students join · remove students and archive classes · rules
@@ -83,7 +83,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-08 | Texts and quizzes loaded from Firestore (RF4/RF5), plain Material UI. 5 PRs: 8a #17, 8b #18, 8c #19, 8d #20 merged; 8e in review. Progress items moved to BL-09 | Story | 8 | 2 | BL-02 ✅ | [06](tickets/06-firestore-content-model.md) | DEL-12 |
+| BL-09 | Save attempts, points and student progress (gamification), plain Material UI. 4 PRs: 9a data and rules (in review), 9b–9d screens | Story | 8 | 2 | BL-08 ✅ | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 
 ## 🧪 In QA
 
@@ -94,7 +94,6 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-09 | Save attempts, points and student progress (gamification), plain Material UI | Story | 8 | 2 | BL-08 | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 
 ## 🗂️ Backlog
 
@@ -122,6 +121,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | PR | Merged into | Was (Jira) |
 |---|---|---|---|---|
+| BL-08 | Texts and quizzes from Firestore: data, rules and content seed (#17, in production), subjects and texts (#18), reading unlocked to the end (#19), 5 × 5 quiz (#20), result with grade and review (#21). Questions await the advisor's review | #17–#21 | `main` (2026-12-17) | DEL-12 |
 | BL-03 | CI on every PR (Flutter + Firestore rules jobs), `main` protected, package renamed to delta_app, project formatted, README tree and clone steps | #14 | `main` (2026-11-30) | DEL-16 |
 | BL-02 | Login by e-mail only, unique usernames (`usernames/{username}`, atomic batch), user list and `usuarios` closed, migration applied and rules deployed | #13 | `main` (2026-11-30) | DEL-18 |
 | BL-01 | Fix bugs in the sign-up, login and profile flows: error codes, password trim, orphaned accounts, fake `createdAt`, pt-BR messages (manual evidence not collected) | #12 | `main` (2026-11-30) | DEL-17 |

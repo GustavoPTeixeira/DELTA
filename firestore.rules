@@ -138,15 +138,41 @@ service cloud.firestore {
              request.resource.data.createdAt is timestamp;
     }
 
-    // Validate user profile update (AC3 / CT04: owner can only update name & username;
-    // role, uid, email, and createdAt are strictly immutable)
+    // Validate user profile update (AC3 / CT04: owner can only update name, username
+    // and, since BL-09, their weekly goal; role, uid, email, and createdAt are strictly immutable)
     function isValidUserUpdate() {
-      return hasOnlyAllowedFields(['uid', 'name', 'username', 'email', 'role', 'createdAt']) &&
+      return hasOnlyAllowedFields(['uid', 'name', 'username', 'email', 'role', 'createdAt', 'weeklyGoal']) &&
              areImmutableFieldsUnchanged(['uid', 'email', 'role', 'createdAt']) &&
-             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'username']) &&
+             request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'username', 'weeklyGoal']) &&
              validStringLength('name', 1, 100) &&
              validStringLength('username', 1, 50) &&
-             (!('role' in request.resource.data) || request.resource.data.role in ['student', 'teacher_pending', 'teacher']);
+             (!('role' in request.resource.data) || request.resource.data.role in ['student', 'teacher_pending', 'teacher']) &&
+             // BL-09: the student's own weekly goal, from 1 to 7 texts
+             (!('weeklyGoal' in request.resource.data) ||
+              (request.resource.data.weeklyGoal is int &&
+               request.resource.data.weeklyGoal >= 1 &&
+               request.resource.data.weeklyGoal <= 7));
+    }
+
+    // BL-09: a finished quiz, saved once by its owner. The fields must be
+    // coherent with each other; the rules can't tell whether the answers are
+    // honest (students can read the correct answers; see the code evaluation).
+    function isValidAttempt() {
+      let attempt = request.resource.data;
+      return hasOnlyAllowedFields(['subjectId', 'textId', 'textTitle', 'correct', 'total',
+                                   'answers', 'pointsEarned', 'finishedAt']) &&
+             hasRequiredFields(['subjectId', 'textId', 'textTitle', 'correct', 'total',
+                                'answers', 'pointsEarned', 'finishedAt']) &&
+             validStringLength('subjectId', 1, 100) &&
+             validStringLength('textId', 1, 100) &&
+             validStringLength('textTitle', 1, 200) &&
+             attempt.total is int && attempt.total >= 1 && attempt.total <= 20 &&
+             attempt.correct is int && attempt.correct >= 0 && attempt.correct <= attempt.total &&
+             attempt.answers is list && attempt.answers.size() == attempt.total &&
+             // 10 points per right answer: nobody saves "+1000 pontos"
+             attempt.pointsEarned == attempt.correct * 10 &&
+             // the server's time: nobody fakes a date to keep a streak
+             attempt.finishedAt == request.time;
     }
 
     // BL-08: a subject card
@@ -213,6 +239,15 @@ service cloud.firestore {
 
       // Client-side deletion of user profiles is disallowed.
       allow delete: if false;
+
+      // BL-09: the student's quiz history. Approved teachers can read it for
+      // the dashboard (BL-12; BL-11 will narrow it to their own classes).
+      // Nobody edits or deletes it, so the history stays reliable.
+      match /attempts/{attemptId} {
+        allow read: if isOwner(userId) || isTeacher();
+        allow create: if isOwner(userId) && isValidAttempt();
+        allow update, delete: if false;
+      }
     }
 
     // Usernames (BL-02): one document per username, holding only the owner's uid.
