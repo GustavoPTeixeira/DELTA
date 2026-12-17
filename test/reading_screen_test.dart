@@ -1,7 +1,9 @@
 import 'package:delta_app/models/text_model.dart';
-import 'package:delta_app/screens/question_screen.dart';
+import 'package:delta_app/screens/quiz_screen.dart';
 import 'package:delta_app/screens/reading_screen.dart';
+import 'package:delta_app/services/content_repository.dart';
 import 'package:delta_app/services/reading_store.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +38,9 @@ void main() {
           text: text,
           subjectName: 'Língua Portuguesa',
           readingStore: ReadingStore(userId: 'ana'),
+          contentRepository: ContentRepository(
+            firestore: FakeFirebaseFirestore(),
+          ),
         ),
       ),
     );
@@ -129,6 +134,6 @@ void main() {
     await tester.tap(find.text('Responder questionário'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(QuestionScreen), findsOneWidget);
+    expect(find.byType(QuizScreen), findsOneWidget);
   });
 }
