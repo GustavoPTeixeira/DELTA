@@ -69,3 +69,19 @@ Decided on 2026-12-18, together with the new teacher profile: each text has a **
 | **TC07** | Text with exactly 5 questions | Unit | All 5, in random order |
 | **TC08** | Attempt with the wrong number of `questionIds` (emulator) | Security | Denied |
 | **TC09** | Seed with 4 questions | Tooling | Refused before writing |
+
+---
+
+### 🔨 Status: split into 2 PRs (2026-12-18)
+| PR | Scope | Status |
+|---|---|---|
+| **20a** | `QuizSession.draw` (5 questions, shuffled alternatives, injectable `Random`), `QuestionModel.withOptionOrder`, `AttemptModel.questionIds` + `optionOrders`, rules, the Progresso review with `questionsAsShown`, `StudentServices.newQuiz`, seed checks; question 1's alternative E replaced | 🧪 in review: TC01 ✅ TC02 ✅ TC03 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ (seed, manual); rules deploy and content seed after the merge |
+| 20b | More questions for "Nova língua brasileira" (drafts for the advisor), seeded to production | ⬜ |
+
+**Decisions (2026-12-18):**
+- **Stored order:** one short string per question in `optionOrders`, e.g. `"20413"`: A showed the original alternative 2, B the original 0, and so on. Firestore has no lists inside lists; a string is readable in the console, and the rules check that there is one per question.
+- **`answers` keep the letter the student saw** (0 = A). With `optionOrders`, the original alternative can be recovered when the teacher dashboard needs it.
+- **The rules require both new fields:** once they are deployed, an app from before BL-20 can't save attempts. Nobody uses an old version before the pilot.
+- **Attempts from before BL-20** (no `questionIds`) are reviewed with the first questions of the bank, in order, as the quiz showed them then.
+- **Question 1:** "Nenhuma das anteriores." was replaced by "Pelo vocabulário muito diferente do usado em Portugal." (a draft for the advisor), because once shuffled, "anteriores" could appear as A. The seed now refuses alternatives like that ("Nenhuma das anteriores", "Todas as alternativas acima", "As alternativas A e C").
+- **Tests:** the screens get the quiz from `StudentServices.newQuiz`. In the app it's `QuizSession.draw`; in the tests the default is no draw (every question in order, as written), and the BL-20 tests use a draw with a fixed seed.

@@ -1,8 +1,12 @@
+import 'dart:math';
+
+import 'package:delta_app/logic/quiz_session.dart';
 import 'package:delta_app/models/question_model.dart';
 import 'package:delta_app/models/text_model.dart';
 import 'package:delta_app/screens/quiz_screen.dart';
 import 'package:delta_app/screens/result_screen.dart';
 import 'package:delta_app/services/content_repository.dart';
+import 'package:delta_app/services/student_services.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -60,8 +64,16 @@ void main() {
   });
 
   /// Opens the quiz on top of another screen, like the app does.
-  Future<void> openQuiz(WidgetTester tester, {ContentRepository? repo}) async {
-    final services = fakeStudentServices(firestore, content: repo);
+  Future<void> openQuiz(
+    WidgetTester tester, {
+    ContentRepository? repo,
+    QuizStarter? newQuiz,
+  }) async {
+    final services = fakeStudentServices(
+      firestore,
+      content: repo,
+      newQuiz: newQuiz,
+    );
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -205,5 +217,57 @@ void main() {
     );
 
     expect(find.text('Este texto ainda não tem questões.'), findsOneWidget);
+  });
+
+  group('drawn questions and shuffled alternatives (BL-20)', () {
+    // The same seed always draws the same quiz, so the test knows what the
+    // student sees.
+    QuizSession seeded(List<QuestionModel> bank) =>
+        QuizSession.draw(bank, random: Random(7));
+
+    testWidgets('TC04: after shuffling, the feedback names the letter shown', (
+      tester,
+    ) async {
+      final bank = await ContentRepository(firestore: firestore)
+          .getQuestions('lingua-portuguesa', 'nova-lingua-brasileira');
+      final shown = seeded(bank).questions.first;
+      final original = bank.firstWhere((q) => q.id == shown.id);
+      // The seed moves the right answer away from its original letter.
+      expect(shown.correctOptionIndex, isNot(original.correctOptionIndex));
+
+      await openQuiz(tester, newQuiz: seeded);
+      expect(find.text(shown.statement), findsOneWidget);
+      final wrong = shown.correctOptionIndex == 0 ? 1 : 0;
+      await answer(tester, wrong);
+
+      final letter = 'ABCDE'[shown.correctOptionIndex];
+      expect(find.text('Quase! A resposta certa é a $letter.'), findsOneWidget);
+    });
+
+    testWidgets('Scenario 2: "Refazer" starts a new draw', (tester) async {
+      var draws = 0;
+      await openQuiz(
+        tester,
+        newQuiz: (bank) {
+          draws++;
+          return QuizSession(bank);
+        },
+      );
+      for (var i = 0; i < 5; i++) {
+        await answer(tester, correct[i]);
+        await tester.tap(
+          find.text(i < 4 ? 'Próxima questão' : 'Ver resultado'),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(draws, 1);
+
+      await tester.ensureVisible(find.text('Refazer'));
+      await tester.tap(find.text('Refazer'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(QuizScreen), findsOneWidget);
+      expect(draws, 2);
+    });
   });
 }

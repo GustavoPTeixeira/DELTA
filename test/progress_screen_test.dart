@@ -160,6 +160,53 @@ void main() {
     },
   );
 
+  testWidgets('BL-20 TC06: a past attempt shows the questions as drawn', (
+    tester,
+  ) async {
+    // A bank of 8: the right answer, "certa N", is written first (A).
+    final questions = firestore.collection(
+      'subjects/lingua-portuguesa/texts/texto-a/questions',
+    );
+    for (var i = 1; i <= 8; i++) {
+      await questions.doc('q$i').set({
+        'order': i,
+        'statement': 'Questão $i',
+        'options': ['certa $i', 'errada 1', 'errada 2', 'errada 3', 'errada 4'],
+        'correctOptionIndex': 0,
+      });
+    }
+    // Drawn: q7, q2, q5, q1, q8. In q2 the alternatives were shown as
+    // "34120": A was "errada 3" and E was "certa 2". The student chose A.
+    await firestore.collection('users/ana/attempts').add({
+      'subjectId': 'lingua-portuguesa',
+      'textId': 'texto-a',
+      'textTitle': 'Texto A',
+      'correct': 4,
+      'total': 5,
+      'answers': [2, 0, 0, 0, 0],
+      'questionIds': ['q7', 'q2', 'q5', 'q1', 'q8'],
+      'optionOrders': ['12034', '34120', '01234', '01234', '01234'],
+      'pointsEarned': 40,
+      'finishedAt': Timestamp.fromDate(DateTime(2026, 12, 18)),
+    });
+
+    await openProgress(tester);
+    await tester.tap(find.text('Texto A'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('1. Questão 7'), findsOneWidget);
+    expect(find.text('2. Questão 2'), findsOneWidget);
+    expect(find.text('4/5'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Rever ›'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rever ›'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sua resposta: A) errada 3'), findsOneWidget);
+    expect(find.text('Resposta certa: E) certa 2'), findsOneWidget);
+  });
+
   testWidgets('without attempts, a friendly message', (tester) async {
     await openProgress(tester);
 

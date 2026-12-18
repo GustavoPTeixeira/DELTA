@@ -62,8 +62,8 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 **Phase 2 · Student learning loop**
 - [x] **BL-08:** ✅ models + `ContentRepository` · ✅ content seed (TCC text + 5 questions, in production) · ✅ subjects → texts → reading → quiz (5 × 5) · ✅ quiz unlocks after reading · ✅ result screen with the grade · ✅ rules + tests · ❓ review the questions with the advisor
-- [ ] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ✅ 9c Progresso screen (#24) · ✅ 9d points card, weekly goal, "N de M lidos", chips (#25) · ⬜ 9e "Continue lendo" and reading position (in review; rules deploy after the merge) · ❓ validate the levels with the advisor
-- [ ] **BL-20:** question bank (5+ questions per text) · 5 drawn at random on every attempt · alternatives shuffled · attempts store the drawn questions · more questions for the TCC text (with the advisor)
+- [x] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ✅ 9c Progresso screen (#24) · ✅ 9d points card, weekly goal, "N de M lidos", chips (#25) · ✅ 9e "Continue lendo" and reading position (#26, rules deployed) · ❓ validate the levels with the advisor
+- [ ] **BL-20:** ⬜ 20a draw 5 questions, shuffle the alternatives, attempt fields, rules, Progresso review, seed checks (in review; rules deploy and content seed after the merge; question 1's "Nenhuma das anteriores" replaced, awaiting the advisor) · ⬜ 20b more questions for the TCC text (with the advisor)
 
 **Phase 3 · Teacher**
 - [ ] ~~**BL-11:** classes with a join code~~ **dropped 2026-12-18:** there will be no classes; the teacher profile is being redesigned
@@ -84,7 +84,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-09 | Save attempts, points and student progress (gamification), plain Material UI. 5 PRs: 9a #22 (rules deployed), 9b #23, 9c #24, 9d #25 merged; 9e ("Continue lendo") in review, rules deploy after the merge | Story | 8 | 2 | BL-08 ✅ | [07](tickets/07-attempts-gamification.md) | DEL-13 |
+| BL-20 | Question bank: 5 random questions per attempt (new draw on "Refazer"), shuffled alternatives, attempts store the drawn questions. 2 PRs: 20a code and rules (in review), 20b more questions (with the advisor) | Story | 5 | 2 | BL-09 ✅ | [16](tickets/16-question-bank-random-draw.md) | — |
 
 ## 🧪 In QA
 
@@ -95,7 +95,6 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-20 | Question bank: 5 random questions per attempt (new draw on "Refazer"), shuffled alternatives, attempts store the drawn questions (decided 2026-12-18) | Story | 5 | 2 | BL-09 | [16](tickets/16-question-bank-random-draw.md) | — |
 
 ## 🗂️ Backlog
 
@@ -123,6 +122,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | PR | Merged into | Was (Jira) |
 |---|---|---|---|---|
+| BL-09 | Attempts with points, levels, streak and weekly goal (#22, rules deployed), saved when the result opens with "+N pontos" (#23), Progresso screen with history and review (#24), points card, weekly goal and reading counts on Matérias (#25), "Continue lendo" with the saved reading position (#26, rules deployed). Levels await the advisor's validation | #22–#26 | `main` (2026-12-18) | DEL-13 |
 | BL-08 | Texts and quizzes from Firestore: data, rules and content seed (#17, in production), subjects and texts (#18), reading unlocked to the end (#19), 5 × 5 quiz (#20), result with grade and review (#21). Questions await the advisor's review | #17–#21 | `main` (2026-12-17) | DEL-12 |
 | BL-03 | CI on every PR (Flutter + Firestore rules jobs), `main` protected, package renamed to delta_app, project formatted, README tree and clone steps | #14 | `main` (2026-11-30) | DEL-16 |
 | BL-02 | Login by e-mail only, unique usernames (`usernames/{username}`, atomic batch), user list and `usuarios` closed, migration applied and rules deployed | #13 | `main` (2026-11-30) | DEL-18 |

@@ -61,6 +61,9 @@ class _ResultScreenState extends State<ResultScreen> {
       total: session.questions.length,
       answers: [for (final answer in session.answers) answer ?? -1],
       pointsEarned: pointsFor(session.correctCount),
+      // BL-20: which questions were drawn and how the alternatives were shown.
+      questionIds: session.questionIds,
+      optionOrders: session.encodedOptionOrders,
     );
     try {
       await widget.services.progress.saveAttempt(widget.services.uid, attempt);

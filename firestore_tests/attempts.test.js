@@ -1,5 +1,7 @@
 // Security rules tests for quiz attempts and the weekly goal (BL-09):
-// users/{uid}/attempts/{attemptId} and users/{uid}.weeklyGoal
+// users/{uid}/attempts/{attemptId} and users/{uid}.weeklyGoal.
+// Since BL-20 an attempt also stores the drawn questions and the order of
+// the alternatives shown.
 // Run from the project root: npm --prefix firestore_tests test
 
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -27,6 +29,8 @@ let env;
 const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
 
 // A finished quiz: 4 of 5 right, so 40 points, at the server's time.
+// BL-20: 5 questions drawn from the bank, in the order shown, and the order
+// of the alternatives shown for each one ("20413": A showed the original 2).
 const attempt = (overrides = {}) => ({
   subjectId: 'lingua-portuguesa',
   textId: 'nova-lingua-brasileira',
@@ -34,6 +38,8 @@ const attempt = (overrides = {}) => ({
   correct: 4,
   total: 5,
   answers: [1, 3, 0, 2, 0],
+  questionIds: ['q7', 'q2', 'q5', 'q1', 'q8'],
+  optionOrders: ['20413', '01234', '43210', '12340', '30142'],
   pointsEarned: 40,
   finishedAt: serverTimestamp(),
   ...overrides,
@@ -104,6 +110,25 @@ describe('the attempt must be coherent', () => {
 
   test('an extra field is denied', async () => {
     await assertFails(addDoc(attempts('ana'), attempt({ grade: 10 })));
+  });
+});
+
+describe('BL-20 TC08: the drawn questions match the answers', () => {
+  test('a number of drawn questions different from the total is denied', async () => {
+    await assertFails(addDoc(attempts('ana'), attempt({ questionIds: ['q7', 'q2', 'q5', 'q1'] })));
+  });
+
+  test('a number of alternative orders different from the total is denied', async () => {
+    await assertFails(addDoc(attempts('ana'), attempt({ optionOrders: ['20413', '01234', '43210', '12340', '30142', '01234'] })));
+  });
+
+  test('drawn questions that are not a list are denied', async () => {
+    await assertFails(addDoc(attempts('ana'), attempt({ questionIds: 'q7,q2,q5,q1,q8' })));
+  });
+
+  test('an attempt without the drawn questions (an app from before BL-20) is denied', async () => {
+    const { questionIds, optionOrders, ...before } = attempt();
+    await assertFails(addDoc(attempts('ana'), before));
   });
 });
 

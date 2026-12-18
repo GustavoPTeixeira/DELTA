@@ -118,14 +118,14 @@ users/{uid}/reading/{subjectId__textId}        (9e, one document per text)
 
 ---
 
-### 🔨 Status: split into 5 PRs (4 decided 2026-12-17; 9e split from 9d 2026-12-18)
+### ✅ Status: done in 5 PRs, #22–#26 (4 decided 2026-12-17; 9e split from 9d 2026-12-18)
 | PR | Scope | Status |
 |---|---|---|
 | **9a** | Data and rules: `AttemptModel`, `ProgressRepository` (save, history, weekly goal), `UserModel.weeklyGoal`, rules for `users/{uid}/attempts` and `weeklyGoal`; the game rules in `lib/logic/gamification.dart` | ✅ #22 (rules deployed 2026-12-18): TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ TC10 ✅ TC12 (math) ✅ |
 | **9b** | Save the attempt when the result opens; "+N pontos" on the result and "Boa! +10 pontos" in the quiz | ✅ #23: TC01 ✅ TC02 ✅ TC03 ✅ (`result_screen_test`, `student_flow_test`); TC11 is a manual test on a phone |
 | **9c** | Progresso screen (summary, level track, history), opened from an icon on Matérias until BL-07 adds the bottom bar | ✅ #24: Scenario 4 ✅ TC07 ✅ TC12 ✅ (`progress_screen_test`, `gamification_test`, `quiz_session_test`) |
 | **9d** | Progress on the screens: points card + weekly goal on Matérias ("Alterar" 1–7), "N de M lidos" per subject, "✓ 4/5" / "Novo" chips on the texts | ✅ #25: Scenario 3 ✅ TC05 (screen) ✅ TC14 ✅ (`content_screens_test`, `gamification_test`, `progress_repository_test`) |
-| **9e** | "Continue lendo", the "Lendo · 38%" chip and reopening a text at the saved position (TC13): a new Firestore collection for the reading position (saved when leaving the reading screen), its rules and a deploy | 🧪 in review: TC13 ✅ (`content_screens_test`, `reading_screen_test`, `reading_progress_test`, `progress_repository_test`, `firestore_tests/reading.test.js`); rules deploy after the merge |
+| **9e** | "Continue lendo", the "Lendo · 38%" chip and reopening a text at the saved position (TC13): a new Firestore collection for the reading position (saved when leaving the reading screen), its rules and a deploy | ✅ #26 (rules deployed 2026-12-18): TC13 ✅ (`content_screens_test`, `reading_screen_test`, `reading_progress_test`, `progress_repository_test`, `firestore_tests/reading.test.js`); TC13 on a phone is a manual test |
 
 **Decisions (2026-12-17):** points and levels stay in one constants file (`gamification.dart`) and still need the advisor's validation before the pilot. The streak stays alive through the current day: it only breaks after a whole day without an attempt.
 

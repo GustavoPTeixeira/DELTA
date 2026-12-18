@@ -43,6 +43,44 @@ void main() {
       expect(attempt.toMap().keys, isNot(contains('id')));
       expect(attempt.toMap().keys, isNot(contains('finishedAt')));
     });
+
+    test('BL-20: keeps the drawn questions and the alternative orders', () {
+      const drawn = AttemptModel(
+        subjectId: 'lingua-portuguesa',
+        textId: 'nova-lingua-brasileira',
+        textTitle: 'Nova língua brasileira',
+        correct: 4,
+        total: 5,
+        answers: [1, 3, 0, 2, 0],
+        pointsEarned: 40,
+        questionIds: ['q7', 'q2', 'q5', 'q1', 'q8'],
+        optionOrders: ['20413', '01234', '43210', '12340', '30142'],
+      );
+
+      final map = drawn.toMap();
+      expect(map['questionIds'], ['q7', 'q2', 'q5', 'q1', 'q8']);
+      expect(map['optionOrders'], [
+        '20413',
+        '01234',
+        '43210',
+        '12340',
+        '30142',
+      ]);
+
+      final read = AttemptModel.fromMap(map, 'a2');
+      expect(read.questionIds, drawn.questionIds);
+      expect(read.optionOrders, drawn.optionOrders);
+    });
+
+    test('an attempt from before BL-20 has no drawn questions', () {
+      final old = attempt.toMap()
+        ..remove('questionIds')
+        ..remove('optionOrders');
+
+      final read = AttemptModel.fromMap(old, 'a0');
+      expect(read.questionIds, isEmpty);
+      expect(read.optionOrders, isEmpty);
+    });
   });
 
   group('ProgressRepository (BL-09)', () {

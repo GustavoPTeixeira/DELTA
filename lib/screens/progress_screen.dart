@@ -38,6 +38,8 @@ class _ProgressScreenState extends State<ProgressScreen> {
         attempt.textId,
       );
       if (questions.isEmpty) throw StateError('no questions');
+      // BL-20: the questions as drawn, with the alternatives as shown.
+      final shown = questionsAsShown(questions, attempt);
       // Only the ids and the title are used in review mode.
       final text = TextModel(
         id: attempt.textId,
@@ -53,7 +55,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       navigator.push(
         MaterialPageRoute(
           builder: (_) => ResultScreen(
-            session: QuizSession.review(questions, attempt.answers),
+            session: QuizSession.review(shown, attempt.answers),
             text: text,
             subjectName: '',
             services: widget.services,

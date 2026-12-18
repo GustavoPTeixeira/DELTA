@@ -19,14 +19,14 @@
   ],
   "questions": [
     {
-      "_review": "Alternativas da Figura 9 do TCC. Enunciado corrigido de 'porque' para 'por que'.",
+      "_review": "Alternativas da Figura 9 do TCC. Enunciado corrigido de 'porque' para 'por que'. BL-20 (2026-12-18): a alternativa E original, 'Nenhuma das anteriores.', foi trocada porque as alternativas passam a ser embaralhadas e ela pode aparecer como A. RASCUNHO do novo distrator: revisar com a orientadora.",
       "statement": "De acordo com o texto, por que há quem diga que o português falado no Brasil se parece com uma língua diferente?",
       "options": [
         "Pela escrita distinta das palavras.",
         "Pela pronúncia distinta das palavras.",
         "Pela pronúncia semelhante das palavras.",
         "Pela escrita semelhante das palavras.",
-        "Nenhuma das anteriores."
+        "Pelo vocabulário muito diferente do usado em Portugal."
       ],
       "correctOptionIndex": 1,
       "explanation": "O texto diz: “Nossa pronúncia é tão distinta que há quem diga até que parece uma língua diferente.” A diferença está na fala, não na escrita."
