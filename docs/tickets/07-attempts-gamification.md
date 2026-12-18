@@ -119,8 +119,8 @@ users/{uid}
 | PR | Scope | Status |
 |---|---|---|
 | **9a** | Data and rules: `AttemptModel`, `ProgressRepository` (save, history, weekly goal), `UserModel.weeklyGoal`, rules for `users/{uid}/attempts` and `weeklyGoal`; the game rules in `lib/logic/gamification.dart` | ✅ #22 (rules deployed 2026-12-18): TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ TC10 ✅ TC12 (math) ✅ |
-| **9b** | Save the attempt when the result opens; "+N pontos" on the result and "Boa! +10 pontos" in the quiz | 🧪 in review: TC01 ✅ TC02 ✅ TC03 ✅ (`result_screen_test`, `student_flow_test`); TC11 is a manual test on a phone |
-| 9c | Progresso screen (summary, level track, history), opened from an icon on Matérias until BL-07 adds the bottom bar | ⬜ |
+| **9b** | Save the attempt when the result opens; "+N pontos" on the result and "Boa! +10 pontos" in the quiz | ✅ #23: TC01 ✅ TC02 ✅ TC03 ✅ (`result_screen_test`, `student_flow_test`); TC11 is a manual test on a phone |
+| **9c** | Progresso screen (summary, level track, history), opened from an icon on Matérias until BL-07 adds the bottom bar | 🧪 in review: Scenario 4 ✅ TC07 ✅ TC12 ✅ (`progress_screen_test`, `gamification_test`, `quiz_session_test`) |
 | 9d | Progress on the screens: points card + weekly goal, "N de M lidos", "Continue lendo", text chips, reopen at the saved position (stored in Firestore when leaving the reading screen) | ⬜ |
 
 **Decisions (2026-12-17):** points and levels stay in one constants file (`gamification.dart`) and still need the advisor's validation before the pilot. The streak stays alive through the current day: it only breaks after a whole day without an attempt.
@@ -130,3 +130,7 @@ users/{uid}
 **Teachers:** for now any approved teacher can read any student's attempts. The classes plan (BL-11) was dropped on 2026-12-18; the new teacher profile will decide who reads what.
 
 **9b notes:** the screens now receive one `StudentServices` (uid + content, progress and reading services), created once by `AuthGate`, instead of separate parameters: the idea Riverpod (BL-06) would automate. The result screen saves the attempt in `initState` without waiting for the server (offline, Firestore queues the write on the device); if the save fails, a warning offers "Tentar novamente". The quiz feedback says "Boa! +10 pontos", using `pointsPerCorrectAnswer`.
+
+**9c notes:** the Progresso screen listens to the attempts and calculates everything from them (`totalPoints`, `textsRead`, `streakDays`, the level functions), so nothing extra is stored and the numbers can't drift from the history. Tapping a past attempt rebuilds it with `QuizSession.review` and opens `ResultScreen(reviewOnly: true)`: no new attempt is saved, and the only action is "Voltar". The screen opens from a "Meu progresso" icon on Matérias until BL-07 adds the bottom bar.
+
+**Next (BL-20):** attempts will also store which questions were drawn (`questionIds`) and the order of the alternatives shown, so the Progresso review rebuilds exactly what the student answered once texts have more than 5 questions.

@@ -19,12 +19,17 @@ class ResultScreen extends StatefulWidget {
   final String subjectName;
   final StudentServices services;
 
+  /// A past attempt opened from the Progresso screen (BL-09): it isn't saved
+  /// again, and the only action is to go back.
+  final bool reviewOnly;
+
   const ResultScreen({
     super.key,
     required this.session,
     required this.text,
     required this.subjectName,
     required this.services,
+    this.reviewOnly = false,
   });
 
   @override
@@ -41,7 +46,7 @@ class _ResultScreenState extends State<ResultScreen> {
   void initState() {
     super.initState();
     // Once per result screen: "Refazer" opens a new one, so a new attempt.
-    _saveAttempt();
+    if (!widget.reviewOnly) _saveAttempt();
   }
 
   /// The screen doesn't wait for the server: offline, Firestore keeps the
@@ -201,34 +206,41 @@ class _ResultScreenState extends State<ResultScreen> {
                 onReview: session.isCorrectAt(i) ? null : () => _showReview(i),
               ),
             const SizedBox(height: 24),
-            FutureBuilder<TextModel?>(
-              future: _nextText,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const ElevatedButton(
-                    onPressed: null,
-                    child: Text('Carregando…'),
+            if (widget.reviewOnly)
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Voltar'),
+              )
+            else ...[
+              FutureBuilder<TextModel?>(
+                future: _nextText,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const ElevatedButton(
+                      onPressed: null,
+                      child: Text('Carregando…'),
+                    );
+                  }
+                  final next = snapshot.data;
+                  return ElevatedButton(
+                    onPressed: next == null
+                        ? _backToTexts
+                        : () => _openNextText(next),
+                    child: Text(
+                      next == null ? 'Voltar aos textos' : 'Próximo texto',
+                    ),
                   );
-                }
-                final next = snapshot.data;
-                return ElevatedButton(
-                  onPressed: next == null
-                      ? _backToTexts
-                      : () => _openNextText(next),
-                  child: Text(
-                    next == null ? 'Voltar aos textos' : 'Próximo texto',
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-            OutlinedButton(onPressed: _retry, child: const Text('Refazer')),
-            TextButton(
-              // Back to the first screen of the app: Matérias.
-              onPressed: () =>
-                  Navigator.of(context).popUntil((route) => route.isFirst),
-              child: const Text('Voltar às matérias'),
-            ),
+                },
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: _retry, child: const Text('Refazer')),
+              TextButton(
+                // Back to the first screen of the app: Matérias.
+                onPressed: () =>
+                    Navigator.of(context).popUntil((route) => route.isFirst),
+                child: const Text('Voltar às matérias'),
+              ),
+            ],
           ],
         ),
       ),

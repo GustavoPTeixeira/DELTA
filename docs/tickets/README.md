@@ -23,6 +23,7 @@ The app's UI copy stays in Portuguese (pt-BR) because that is what students see,
 | BL-13 | [13-privacy-account-deletion.md](13-privacy-account-deletion.md) | — |
 | BL-14 | [14-release-readiness.md](14-release-readiness.md) | — |
 | BL-19 | [15-teacher-role-completion.md](15-teacher-role-completion.md) | DEL-4 |
+| BL-20 | [16-question-bank-random-draw.md](16-question-bank-random-draw.md) | — |
 
 **Visual references:**
 - [DELTA Screen Board](https://claude.ai/artifact/Wp9mzLhgPh8inAj36J4DiN): the screen layouts

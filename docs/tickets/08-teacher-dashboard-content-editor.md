@@ -98,3 +98,16 @@ Today "Área do Professor" is only a placeholder. In its final considerations, t
 - [ ] Video of creating and publishing a text, and a student opening it
 - [ ] Output of the rules test suite (TC07 to TC10)
 - [ ] Confirmation of the test environment (Android/Emulator/Windows/Web)
+
+---
+
+### 🔄 New direction for the teacher profile (2026-12-18)
+**There are no classes** (BL-11 dropped). The teacher's role becomes:
+1. **Add texts** with their 5 questions. Once published, a text is **open to every student**, who chooses what to read; no class or assignment in between.
+2. **Evaluate the texts** already in the system.
+
+**To refine before building:**
+- What "evaluate" means: approving a text before students can see it (moderation), rating it or leaving feedback, or both.
+- Whether teachers see students' results. Without classes, reading individual students' attempts is hard to justify for minors (LGPD); anonymous statistics per text (average grade, most-missed question) would support evaluating the texts without exposing anyone. Today's rules still let any approved teacher read any student's attempts (BL-09 9a).
+- The dashboard below was designed around classes and needs to be rewritten.
+- **Question bank (BL-20, decided 2026-12-18):** a text can have **5 or more** questions; each attempt draws 5 at random and shuffles the alternatives. The editor must allow adding more than 5 questions and block publishing with fewer than 5.

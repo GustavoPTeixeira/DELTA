@@ -16,6 +16,18 @@ class QuizSession {
   QuizSession(this.questions)
     : answers = List<int?>.filled(questions.length, null);
 
+  /// A finished quiz rebuilt from a saved attempt, to review it on the
+  /// Progresso screen (BL-09). A saved -1 means "no answer".
+  factory QuizSession.review(List<QuestionModel> questions, List<int> saved) {
+    final session = QuizSession(questions);
+    for (var i = 0; i < questions.length && i < saved.length; i++) {
+      session.answers[i] = saved[i] < 0 ? null : saved[i];
+    }
+    if (questions.isNotEmpty) session.index = questions.length - 1;
+    session.confirmed = true;
+    return session;
+  }
+
   QuestionModel get current => questions[index];
 
   /// TC07: an alternative must be chosen first.

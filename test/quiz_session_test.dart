@@ -81,4 +81,22 @@ void main() {
       expect(session.started, isTrue);
     });
   });
+
+  group('QuizSession.review (BL-09, 9c)', () {
+    test('rebuilds a finished quiz from the saved answers', () {
+      final session = QuizSession.review(questions, [1, 0, 0]);
+
+      expect(session.answers, [1, 0, 0]);
+      expect(session.correctCount, 2);
+      expect(session.isCorrectAt(1), isFalse);
+      expect(session.confirmed, isTrue);
+    });
+
+    test('a saved -1 (no answer) is read back as no answer', () {
+      final session = QuizSession.review(questions, [1, -1, 0]);
+
+      expect(session.answers, [1, null, 0]);
+      expect(session.correctCount, 2);
+    });
+  });
 }
