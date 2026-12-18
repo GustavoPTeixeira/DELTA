@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/subject_model.dart';
 import '../models/text_model.dart';
-import '../services/content_repository.dart';
-import '../services/reading_store.dart';
+import '../services/student_services.dart';
 import '../widgets/error_view.dart';
 import 'reading_screen.dart';
 
@@ -14,14 +13,12 @@ class SubjectTextsScreen extends StatefulWidget {
   static const routeName = '/textos';
 
   final SubjectModel subject;
-  final ContentRepository contentRepository;
-  final ReadingStore readingStore;
+  final StudentServices services;
 
   const SubjectTextsScreen({
     super.key,
     required this.subject,
-    required this.contentRepository,
-    required this.readingStore,
+    required this.services,
   });
 
   @override
@@ -33,7 +30,7 @@ class _SubjectTextsScreenState extends State<SubjectTextsScreen> {
   late Stream<List<TextModel>> _texts = _watch();
 
   Stream<List<TextModel>> _watch() =>
-      widget.contentRepository.watchTexts(widget.subject.id);
+      widget.services.content.watchTexts(widget.subject.id);
 
   @override
   Widget build(BuildContext context) {
@@ -87,8 +84,7 @@ class _SubjectTextsScreenState extends State<SubjectTextsScreen> {
                       builder: (_) => ReadingScreen(
                         text: text,
                         subjectName: widget.subject.name,
-                        readingStore: widget.readingStore,
-                        contentRepository: widget.contentRepository,
+                        services: widget.services,
                       ),
                     ),
                   );

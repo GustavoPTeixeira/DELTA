@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../logic/quiz_session.dart';
 import '../models/question_model.dart';
 import '../models/text_model.dart';
-import '../services/content_repository.dart';
-import '../services/reading_store.dart';
+import '../logic/gamification.dart';
+import '../services/student_services.dart';
 import '../widgets/error_view.dart';
 import 'result_screen.dart';
 
@@ -13,17 +13,13 @@ import 'result_screen.dart';
 class QuizScreen extends StatefulWidget {
   final TextModel text;
   final String subjectName;
-  final ContentRepository contentRepository;
-
-  /// Passed on to the result, so "Próximo texto" opens the next reading.
-  final ReadingStore readingStore;
+  final StudentServices services;
 
   const QuizScreen({
     super.key,
     required this.text,
     required this.subjectName,
-    required this.contentRepository,
-    required this.readingStore,
+    required this.services,
   });
 
   @override
@@ -35,7 +31,7 @@ class _QuizScreenState extends State<QuizScreen> {
   late Future<List<QuestionModel>> _questions = _load();
   QuizSession? _session;
 
-  Future<List<QuestionModel>> _load() => widget.contentRepository.getQuestions(
+  Future<List<QuestionModel>> _load() => widget.services.content.getQuestions(
     widget.text.subjectId,
     widget.text.id,
   );
@@ -61,8 +57,7 @@ class _QuizScreenState extends State<QuizScreen> {
           session: session,
           text: widget.text,
           subjectName: widget.subjectName,
-          contentRepository: widget.contentRepository,
-          readingStore: widget.readingStore,
+          services: widget.services,
         ),
       ),
     );
@@ -296,7 +291,7 @@ class _Feedback extends StatelessWidget {
           // A sentence first ("not just color"), then the explanation.
           Text(
             correct
-                ? 'Boa! Você acertou.'
+                ? 'Boa! +$pointsPerCorrectAnswer pontos'
                 : 'Quase! A resposta certa é a ${session.correctLetter}.',
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),

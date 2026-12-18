@@ -1,14 +1,39 @@
 import 'package:delta_app/logic/quiz_session.dart';
 import 'package:delta_app/models/question_model.dart';
 import 'package:delta_app/models/text_model.dart';
+import 'package:delta_app/models/attempt_model.dart';
 import 'package:delta_app/screens/result_screen.dart';
-import 'package:delta_app/services/content_repository.dart';
-import 'package:delta_app/services/reading_store.dart';
+import 'package:delta_app/services/progress_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/student_services.dart';
+
+/// Fails the first save, then works: like a write the server refused once.
+class FailingOnceProgressRepository extends ProgressRepository {
+  FailingOnceProgressRepository({required super.firestore});
+
+  int saves = 0;
+
+  @override
+  Future<void> saveAttempt(String uid, AttemptModel attempt) {
+    saves++;
+    if (saves == 1) return Future.error(Exception('permission-denied'));
+    return super.saveAttempt(uid, attempt);
+  }
+}
+
 void main() {
+  late FakeFirebaseFirestore firestore;
+
+  setUp(() => firestore = FakeFirebaseFirestore());
+
+  Future<List<Map<String, dynamic>>> savedAttempts() async {
+    final snapshot = await firestore.collection('users/ana/attempts').get();
+    return snapshot.docs.map((doc) => doc.data()).toList();
+  }
+
   const text = TextModel(
     id: 'nova-lingua-brasileira',
     subjectId: 'lingua-portuguesa',
@@ -46,22 +71,75 @@ void main() {
     return session;
   }
 
-  Future<void> openResult(WidgetTester tester, QuizSession session) async {
+  Future<void> openResult(
+    WidgetTester tester,
+    QuizSession session, {
+    ProgressRepository? progress,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ResultScreen(
           session: session,
           text: text,
           subjectName: 'Língua Portuguesa',
-          contentRepository: ContentRepository(
-            firestore: FakeFirebaseFirestore(),
-          ),
-          readingStore: ReadingStore(userId: 'ana'),
+          services: fakeStudentServices(firestore, progress: progress),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  group('saving the attempt (BL-09)', () {
+    testWidgets('TC01: opening the result saves the attempt', (tester) async {
+      await openResult(tester, finished([1, 3, 0, 2, 0]));
+
+      final attempts = await savedAttempts();
+      expect(attempts, hasLength(1));
+      expect(attempts.single, containsPair('subjectId', 'lingua-portuguesa'));
+      expect(attempts.single, containsPair('textId', 'nova-lingua-brasileira'));
+      expect(
+        attempts.single,
+        containsPair('textTitle', 'Nova língua brasileira'),
+      );
+      expect(attempts.single, containsPair('correct', 4));
+      expect(attempts.single, containsPair('total', 5));
+      expect(attempts.single, containsPair('answers', [1, 3, 0, 2, 0]));
+      expect(attempts.single, containsPair('pointsEarned', 40));
+    });
+
+    testWidgets('Scenario 1: the result shows the points earned', (
+      tester,
+    ) async {
+      await openResult(tester, finished([1, 3, 0, 2, 0]));
+
+      expect(find.text('+40 pontos'), findsOneWidget);
+    });
+
+    testWidgets('a failed save shows a warning, and retrying saves it', (
+      tester,
+    ) async {
+      final failingOnce = FailingOnceProgressRepository(firestore: firestore);
+      await openResult(
+        tester,
+        finished([1, 3, 0, 2, 0]),
+        progress: failingOnce,
+      );
+
+      expect(
+        find.text('Não foi possível salvar seu resultado.'),
+        findsOneWidget,
+      );
+      expect(await savedAttempts(), isEmpty);
+
+      await tester.ensureVisible(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tentar novamente'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Não foi possível salvar seu resultado.'), findsNothing);
+      expect(await savedAttempts(), hasLength(1));
+    });
+  });
 
   testWidgets('TC08: 4 of 5 shows "4/5", "Nota 8,0" and "Mandou bem"', (
     tester,

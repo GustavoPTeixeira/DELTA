@@ -1,12 +1,13 @@
 import 'package:delta_app/models/text_model.dart';
 import 'package:delta_app/screens/quiz_screen.dart';
 import 'package:delta_app/screens/reading_screen.dart';
-import 'package:delta_app/services/content_repository.dart';
 import 'package:delta_app/services/reading_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/student_services.dart';
 
 void main() {
   // Long enough to need scrolling on the 800×600 test screen.
@@ -37,10 +38,7 @@ void main() {
         home: ReadingScreen(
           text: text,
           subjectName: 'Língua Portuguesa',
-          readingStore: ReadingStore(userId: 'ana'),
-          contentRepository: ContentRepository(
-            firestore: FakeFirebaseFirestore(),
-          ),
+          services: fakeStudentServices(FakeFirebaseFirestore()),
         ),
       ),
     );

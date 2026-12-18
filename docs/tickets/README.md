@@ -18,7 +18,7 @@ The app's UI copy stays in Portuguese (pt-BR) because that is what students see,
 | BL-08 | [06-firestore-content-model.md](06-firestore-content-model.md) | DEL-12 |
 | BL-09 | [07-attempts-gamification.md](07-attempts-gamification.md) | DEL-13 |
 | BL-10 | [11-usability-test.md](11-usability-test.md) | — |
-| BL-11 | [12-classes.md](12-classes.md) | DEL-6 + DEL-9 |
+| ~~BL-11~~ | [12-classes.md](12-classes.md) (dropped 2026-12-18: no classes) | DEL-6 + DEL-9 |
 | BL-12 | [08-teacher-dashboard-content-editor.md](08-teacher-dashboard-content-editor.md) | DEL-11 (absorbs DEL-5, DEL-7, DEL-8) |
 | BL-13 | [13-privacy-account-deletion.md](13-privacy-account-deletion.md) | — |
 | BL-14 | [14-release-readiness.md](14-release-readiness.md) | — |

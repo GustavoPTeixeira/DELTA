@@ -96,3 +96,8 @@ users/{uid}
 - [ ] Screenshots of the new screens next to their board designs
 - [ ] Video: a teacher creates a class, a student joins with the code, the teacher sees the student
 - [ ] Output of the rules test suite (TC08 to TC10)
+
+---
+
+### ❌ Dropped (2026-12-18)
+Decision: **there will be no classes.** The teacher profile is being redesigned around a new idea, still to be discussed. This ticket stays only as history; the rules for `classes` (teacher-only writes) are still in `firestore.rules` and will be removed or reused with the new teacher design.
