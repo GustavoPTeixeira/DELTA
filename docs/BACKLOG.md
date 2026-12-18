@@ -62,7 +62,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 **Phase 2 · Student learning loop**
 - [x] **BL-08:** ✅ models + `ContentRepository` · ✅ content seed (TCC text + 5 questions, in production) · ✅ subjects → texts → reading → quiz (5 × 5) · ✅ quiz unlocks after reading · ✅ result screen with the grade · ✅ rules + tests · ❓ review the questions with the advisor
-- [ ] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ⬜ 9c Progresso screen (in review) · ⬜ 9d progress on the screens (incl. "Continue lendo", moved from BL-08) · ❓ validate the levels with the advisor
+- [ ] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ✅ 9c Progresso screen (#24) · ⬜ 9d points card, weekly goal, "N de M lidos", chips (in review) · ⬜ 9e "Continue lendo" and reading position · ❓ validate the levels with the advisor
 - [ ] **BL-20:** question bank (5+ questions per text) · 5 drawn at random on every attempt · alternatives shuffled · attempts store the drawn questions · more questions for the TCC text (with the advisor)
 
 **Phase 3 · Teacher**
@@ -84,7 +84,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-09 | Save attempts, points and student progress (gamification), plain Material UI. 4 PRs: 9a #22 (rules deployed), 9b #23 merged; 9c in review; 9d to do | Story | 8 | 2 | BL-08 ✅ | [07](tickets/07-attempts-gamification.md) | DEL-13 |
+| BL-09 | Save attempts, points and student progress (gamification), plain Material UI. 5 PRs: 9a #22 (rules deployed), 9b #23, 9c #24 merged; 9d in review; 9e ("Continue lendo") to do | Story | 8 | 2 | BL-08 ✅ | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 
 ## 🧪 In QA
 

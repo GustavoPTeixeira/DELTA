@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:delta_app/models/subject_model.dart';
 import 'package:delta_app/screens/subject_texts_screen.dart';
 import 'package:delta_app/screens/progress_screen.dart';
@@ -148,6 +149,100 @@ void main() {
         find.text('Nenhum texto cadastrado nesta matéria ainda.'),
         findsOneWidget,
       );
+    });
+  });
+
+  group('progress on the screens (BL-09, 9d)', () {
+    setUp(() async {
+      // Ana's profile (for the weekly goal) and a second published text.
+      await firestore.collection('users').doc('ana').set({'name': 'Ana'});
+      await firestore
+          .collection('subjects/lingua-portuguesa/texts')
+          .doc('outro-texto')
+          .set({
+            'title': 'Outro texto',
+            'body': '...',
+            'author': 'Autora',
+            'source': 'Fonte',
+            'readingTimeMin': 2,
+            'order': 3,
+            'status': 'published',
+          });
+      // This week: 2 attempts on "Nova língua brasileira" (best 4/5) and
+      // 1 in Matemática. 30 + 40 + 50 = 120 points, 2 different texts.
+      final attempts = firestore.collection('users/ana/attempts');
+      for (final (subjectId, textId, correct) in [
+        ('lingua-portuguesa', 'nova-lingua-brasileira', 3),
+        ('lingua-portuguesa', 'nova-lingua-brasileira', 4),
+        ('matematica', 'geometria', 5),
+      ]) {
+        await attempts.add({
+          'subjectId': subjectId,
+          'textId': textId,
+          'textTitle': textId,
+          'correct': correct,
+          'total': 5,
+          'answers': [0, 0, 0, 0, 0],
+          'pointsEarned': correct * 10,
+          'finishedAt': Timestamp.now(),
+        });
+      }
+    });
+
+    testWidgets('the points card shows points, level and the way to the next', (
+      tester,
+    ) async {
+      await openSubjects(tester, repository);
+
+      expect(find.text('120 pontos'), findsOneWidget);
+      expect(find.text('Nível 1 · Faísca'), findsOneWidget);
+      expect(find.text('Faltam 80 pontos para Feixe'), findsOneWidget);
+    });
+
+    testWidgets('Scenario 3: the weekly goal shows progress and can change', (
+      tester,
+    ) async {
+      await openSubjects(tester, repository);
+      expect(find.text('Meta da semana: 2 de 3 textos'), findsOneWidget);
+
+      await tester.tap(find.text('Alterar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Meta da semana: 2 de 5 textos'), findsOneWidget);
+      final ana = await firestore.collection('users').doc('ana').get();
+      expect(ana.data()!['weeklyGoal'], 5);
+    });
+
+    testWidgets('tapping the points card opens Meu progresso', (tester) async {
+      await openSubjects(tester, repository);
+
+      await tester.tap(find.text('120 pontos'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProgressScreen), findsOneWidget);
+    });
+
+    testWidgets('TC14: each subject shows "N de M lidos"', (tester) async {
+      await openSubjects(tester, repository);
+
+      expect(find.text('1 de 2 lidos'), findsOneWidget); // Língua Portuguesa
+      expect(
+        find.text('Nenhum texto ainda'),
+        findsNWidgets(2),
+      ); // Artes, Matemática
+    });
+
+    testWidgets('texts show the best score ("✓ 4/5") or "Novo"', (
+      tester,
+    ) async {
+      await openSubjects(tester, repository);
+      await tester.tap(find.text('Língua Portuguesa'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('✓ 4/5'), findsOneWidget); // the best of 3/5 and 4/5
+      expect(find.text('Novo'), findsOneWidget); // "Outro texto"
     });
   });
 }
