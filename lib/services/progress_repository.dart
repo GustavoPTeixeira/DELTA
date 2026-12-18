@@ -35,6 +35,18 @@ class ProgressRepository {
         );
   }
 
+  /// The student's weekly goal, live: 3 texts until they choose one.
+  Stream<int> watchWeeklyGoal(String uid) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .snapshots()
+        .map(
+          (doc) =>
+              (doc.data()?['weeklyGoal'] as num?)?.toInt() ?? defaultWeeklyGoal,
+        );
+  }
+
   /// The student's own weekly goal, from 1 to 7 texts.
   Future<void> setWeeklyGoal(String uid, int goal) {
     if (!isValidWeeklyGoal(goal)) {

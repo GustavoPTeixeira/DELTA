@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../logic/gamification.dart';
+import '../models/attempt_model.dart';
 import '../models/subject_model.dart';
 import '../models/text_model.dart';
 import '../services/student_services.dart';
@@ -31,6 +33,10 @@ class _SubjectTextsScreenState extends State<SubjectTextsScreen> {
 
   Stream<List<TextModel>> _watch() =>
       widget.services.content.watchTexts(widget.subject.id);
+
+  // BL-09 (9d): the student's history, for the "✓ 4/5" / "Novo" chips.
+  late final Stream<List<AttemptModel>> _attempts = widget.services.progress
+      .watchAttempts(widget.services.uid);
 
   @override
   Widget build(BuildContext context) {
@@ -64,29 +70,47 @@ class _SubjectTextsScreenState extends State<SubjectTextsScreen> {
             );
           }
 
-          return ListView.separated(
-            itemCount: texts.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, index) {
-              final text = texts[index];
-              return ListTile(
-                title: Text(text.title),
-                // The TCC methodology: every text credits its author and source.
-                subtitle: Text(
-                  '${text.credit}\n${text.readingTimeMin} min de leitura',
-                ),
-                isThreeLine: true,
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ReadingScreen(
-                        text: text,
-                        subjectName: widget.subject.name,
-                        services: widget.services,
-                      ),
+          return StreamBuilder<List<AttemptModel>>(
+            stream: _attempts,
+            builder: (context, attemptsSnapshot) {
+              // Without the history the list still works, with no chips.
+              final best = bestAttemptByText(
+                attemptsSnapshot.data ?? const <AttemptModel>[],
+              );
+              return ListView.separated(
+                itemCount: texts.length,
+                separatorBuilder: (_, _) => const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final text = texts[index];
+                  final attempt = best['${text.subjectId}/${text.id}'];
+                  return ListTile(
+                    title: Text(text.title),
+                    // The TCC methodology: every text credits its author and source.
+                    subtitle: Text(
+                      '${text.credit}\n${text.readingTimeMin} min de leitura',
                     ),
+                    isThreeLine: true,
+                    // The best score so far, or "Novo" (BL-09, 9d).
+                    trailing: Chip(
+                      label: Text(
+                        attempt == null
+                            ? 'Novo'
+                            : '✓ ${attempt.correct}/${attempt.total}',
+                      ),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ReadingScreen(
+                            text: text,
+                            subjectName: widget.subject.name,
+                            services: widget.services,
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               );

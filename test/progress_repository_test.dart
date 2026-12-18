@@ -66,6 +66,25 @@ void main() {
       expect(list.map((a) => a.id), ['c', 'b', 'a']);
     });
 
+    test(
+      'watchWeeklyGoal is 3 by default, then follows the saved goal',
+      () async {
+        await firestore.collection('users').doc('ana').set({'name': 'Ana'});
+        final goals = <int>[];
+        final subscription = repository
+            .watchWeeklyGoal('ana')
+            .listen(goals.add);
+
+        await pumpEventQueue();
+        await repository.setWeeklyGoal('ana', 5);
+        await pumpEventQueue();
+
+        expect(goals.first, 3);
+        expect(goals.last, 5);
+        await subscription.cancel();
+      },
+    );
+
     test('setWeeklyGoal saves a goal from 1 to 7', () async {
       await firestore.collection('users').doc('ana').set({'name': 'Ana'});
 

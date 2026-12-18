@@ -125,6 +125,47 @@ void main() {
     });
   });
 
+  group('progress on the screens (BL-09, 9d)', () {
+    AttemptModel attempt(String subjectId, String textId, int correct) =>
+        AttemptModel(
+          subjectId: subjectId,
+          textId: textId,
+          textTitle: textId,
+          correct: correct,
+          total: 5,
+          answers: const [0, 0, 0, 0, 0],
+          pointsEarned: correct * 10,
+        );
+
+    test('bestAttemptByText keeps the best score of each text', () {
+      final best = bestAttemptByText([
+        attempt('lingua-portuguesa', 'a', 3),
+        attempt('lingua-portuguesa', 'a', 4),
+        attempt('lingua-portuguesa', 'a', 2),
+        attempt('matematica', 'b', 5),
+      ]);
+
+      expect(
+        best.keys,
+        unorderedEquals(['lingua-portuguesa/a', 'matematica/b']),
+      );
+      expect(best['lingua-portuguesa/a']!.correct, 4);
+      expect(best['matematica/b']!.correct, 5);
+    });
+
+    test('textsReadIn lists the texts read in one subject only', () {
+      final attempts = [
+        attempt('lingua-portuguesa', 'a', 3),
+        attempt('lingua-portuguesa', 'a', 4),
+        attempt('lingua-portuguesa', 'b', 1),
+        attempt('matematica', 'c', 5),
+      ];
+
+      expect(textsReadIn('lingua-portuguesa', attempts), {'a', 'b'});
+      expect(textsReadIn('artes', attempts), isEmpty);
+    });
+  });
+
   group('weekly goal (BL-09, TC05)', () {
     test('from 1 to 7 texts, 3 by default', () {
       expect(defaultWeeklyGoal, 3);

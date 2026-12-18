@@ -39,6 +39,26 @@ int totalPoints(Iterable<AttemptModel> attempts) =>
 int textsRead(Iterable<AttemptModel> attempts) =>
     attempts.map((a) => a.textKey).toSet().length;
 
+/// The best attempt of each text, keyed by "subjectId/textId" (BL-09, 9d):
+/// the "✓ 4/5" chip on the text list.
+Map<String, AttemptModel> bestAttemptByText(Iterable<AttemptModel> attempts) {
+  final best = <String, AttemptModel>{};
+  for (final attempt in attempts) {
+    final current = best[attempt.textKey];
+    if (current == null || attempt.correct > current.correct) {
+      best[attempt.textKey] = attempt;
+    }
+  }
+  return best;
+}
+
+/// Ids of the texts with at least one finished quiz in one subject:
+/// the "N" of "N de M lidos".
+Set<String> textsReadIn(String subjectId, Iterable<AttemptModel> attempts) => {
+  for (final attempt in attempts)
+    if (attempt.subjectId == subjectId) attempt.textId,
+};
+
 Level levelFor(int points) =>
     levels.lastWhere((l) => points >= l.minPoints, orElse: () => levels.first);
 
