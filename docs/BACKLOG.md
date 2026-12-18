@@ -43,7 +43,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 | **0 · Close what's open** | Finish the teacher role and clean up the repo | BL-19, BL-00 | 6 |
 | **1 · Make what exists correct** | RF1 sign-up, RF2 login, RF3 profile work and are safe | BL-05, BL-01, BL-02, BL-03 | 13 |
 | **2 · Student learning loop** | RF4 reading → RF5 quiz → result → progress | BL-08, BL-09 | 16 |
-| **3 · Teacher** | Teacher Profile, **being redesigned** (2026-12-18: no classes; new idea to be discussed). For now: dashboard and content editor | BL-12 (to be redefined) | 8 |
+| **3 · Teacher** | New teacher profile (2026-12-18): no classes. Teachers **add texts** (with questions) that are open to every student, and **evaluate the texts** in the system | BL-12 (to be refined) | 8 |
 | **4 · Safety and compliance** | Minors' privacy, account deletion, test gaps | BL-13, BL-04 | 10 |
 | **🎨 Layout** | New visual identity, usability test, stores | BL-07, BL-10, BL-14 | 16 |
 | *Optional* | Riverpod refactor, only if the plain repositories start to hurt | BL-06 | 8 |
@@ -62,7 +62,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 **Phase 2 · Student learning loop**
 - [x] **BL-08:** ✅ models + `ContentRepository` · ✅ content seed (TCC text + 5 questions, in production) · ✅ subjects → texts → reading → quiz (5 × 5) · ✅ quiz unlocks after reading · ✅ result screen with the grade · ✅ rules + tests · ❓ review the questions with the advisor
-- [ ] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ⬜ 9b save the result (in review) · ⬜ 9c Progresso screen · ⬜ 9d progress on the screens (incl. "Continue lendo", moved from BL-08) · ❓ validate the levels with the advisor
+- [ ] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ⬜ 9c Progresso screen (in review) · ⬜ 9d progress on the screens (incl. "Continue lendo", moved from BL-08) · ❓ validate the levels with the advisor
 
 **Phase 3 · Teacher**
 - [ ] ~~**BL-11:** classes with a join code~~ **dropped 2026-12-18:** there will be no classes; the teacher profile is being redesigned
@@ -83,7 +83,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-09 | Save attempts, points and student progress (gamification), plain Material UI. 4 PRs: 9a #22 merged (rules deployed), 9b in review, 9c–9d to do | Story | 8 | 2 | BL-08 ✅ | [07](tickets/07-attempts-gamification.md) | DEL-13 |
+| BL-09 | Save attempts, points and student progress (gamification), plain Material UI. 4 PRs: 9a #22 (rules deployed), 9b #23 merged; 9c in review; 9d to do | Story | 8 | 2 | BL-08 ✅ | [07](tickets/07-attempts-gamification.md) | DEL-13 |
 
 ## 🧪 In QA
 
@@ -99,7 +99,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-12 | Teacher dashboard and text and quiz editor | Story | 8 | 3 | BL-09, new teacher design | [08](tickets/08-teacher-dashboard-content-editor.md) | DEL-11 (absorbs DEL-5, DEL-7, DEL-8) |
+| BL-12 | Teacher: add texts and quizzes open to all students, and evaluate the texts in the system (new profile, 2026-12-18; to refine) | Story | 8 | 3 | BL-09, new teacher design | [08](tickets/08-teacher-dashboard-content-editor.md) | DEL-11 (absorbs DEL-5, DEL-7, DEL-8) |
 | BL-13 | Privacy notice and in-app account deletion | Story | 5 | 4 | BL-02 | [13](tickets/13-privacy-account-deletion.md) | — |
 | BL-04 | QA safety net: QuestionScreen and ProfileScreen tests + coverage gate (AuthService tests started in BL-19) | QA | 5 | 4 | BL-01, BL-03 | [09](tickets/09-qa-safety-net.md) | — |
 | BL-07 | Navigation with go_router, DELTA theme and shared components; apply the Screen Board | Story | 8 | 🎨 Layout | Phase 4 | [05](tickets/05-router-theme-validators.md) | DEL-15 |

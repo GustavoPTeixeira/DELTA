@@ -30,6 +30,15 @@ const maxWeeklyGoal = 7;
 
 int pointsFor(int correct) => correct * pointsPerCorrectAnswer;
 
+/// The student's points: the sum of every attempt. Calculated from the
+/// attempts instead of stored, so it can never drift from the history.
+int totalPoints(Iterable<AttemptModel> attempts) =>
+    attempts.fold(0, (sum, attempt) => sum + attempt.pointsEarned);
+
+/// Different texts with at least one finished quiz.
+int textsRead(Iterable<AttemptModel> attempts) =>
+    attempts.map((a) => a.textKey).toSet().length;
+
 Level levelFor(int points) =>
     levels.lastWhere((l) => points >= l.minPoints, orElse: () => levels.first);
 

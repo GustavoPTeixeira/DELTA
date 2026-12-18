@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../services/student_services.dart';
 import '../widgets/error_view.dart';
 import 'profile_screen.dart';
+import 'progress_screen.dart';
 import 'subject_texts_screen.dart';
 
 /// "Matérias": the subjects come from Firestore (BL-08).
@@ -32,6 +33,19 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
         elevation: 1,
         iconTheme: const IconThemeData(color: Colors.black),
         actions: [
+          // BL-09: until BL-07 adds the bottom bar, Progresso opens from here.
+          IconButton(
+            icon: const Icon(Icons.emoji_events_outlined),
+            tooltip: 'Meu progresso',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ProgressScreen(services: widget.services),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: 'Meu Perfil',

@@ -1,5 +1,6 @@
 import 'package:delta_app/models/subject_model.dart';
 import 'package:delta_app/screens/subject_texts_screen.dart';
+import 'package:delta_app/screens/progress_screen.dart';
 import 'package:delta_app/screens/subjects_screen.dart';
 import 'package:delta_app/services/content_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -103,6 +104,18 @@ void main() {
       expect(flaky.attempts, 2);
     });
   });
+
+  testWidgets(
+    '"Meu progresso" on Matérias opens the Progresso screen (BL-09)',
+    (tester) async {
+      await openSubjects(tester, repository);
+
+      await tester.tap(find.byTooltip('Meu progresso'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProgressScreen), findsOneWidget);
+    },
+  );
 
   group('Textos da matéria (BL-08)', () {
     testWidgets('TC03: shows published texts with their credit', (

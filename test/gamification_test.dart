@@ -97,6 +97,34 @@ void main() {
     });
   });
 
+  group('totals for the Progresso screen (BL-09, 9c)', () {
+    AttemptModel attempt(String textId, int points) => AttemptModel(
+      subjectId: 'lingua-portuguesa',
+      textId: textId,
+      textTitle: textId,
+      correct: points ~/ 10,
+      total: 5,
+      answers: const [0, 0, 0, 0, 0],
+      pointsEarned: points,
+    );
+
+    test('totalPoints adds up every attempt', () {
+      expect(totalPoints([]), 0);
+      expect(
+        totalPoints([attempt('a', 40), attempt('a', 50), attempt('b', 30)]),
+        120,
+      );
+    });
+
+    test('textsRead counts each text once, however many attempts', () {
+      expect(textsRead([]), 0);
+      expect(
+        textsRead([attempt('a', 40), attempt('a', 50), attempt('b', 30)]),
+        2,
+      );
+    });
+  });
+
   group('weekly goal (BL-09, TC05)', () {
     test('from 1 to 7 texts, 3 by default', () {
       expect(defaultWeeklyGoal, 3);
