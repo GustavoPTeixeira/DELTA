@@ -118,8 +118,8 @@ users/{uid}
 ### 🔨 Status: split into 4 PRs (decided 2026-12-17)
 | PR | Scope | Status |
 |---|---|---|
-| **9a** | Data and rules: `AttemptModel`, `ProgressRepository` (save, history, weekly goal), `UserModel.weeklyGoal`, rules for `users/{uid}/attempts` and `weeklyGoal`; the game rules in `lib/logic/gamification.dart` | 🧪 in review: TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ TC10 ✅ TC12 (math) ✅ |
-| 9b | Save the attempt when the result opens; "+N pontos" on the result and "Boa! +10 pontos" in the quiz | ⬜ |
+| **9a** | Data and rules: `AttemptModel`, `ProgressRepository` (save, history, weekly goal), `UserModel.weeklyGoal`, rules for `users/{uid}/attempts` and `weeklyGoal`; the game rules in `lib/logic/gamification.dart` | ✅ #22 (rules deployed 2026-12-18): TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ TC10 ✅ TC12 (math) ✅ |
+| **9b** | Save the attempt when the result opens; "+N pontos" on the result and "Boa! +10 pontos" in the quiz | 🧪 in review: TC01 ✅ TC02 ✅ TC03 ✅ (`result_screen_test`, `student_flow_test`); TC11 is a manual test on a phone |
 | 9c | Progresso screen (summary, level track, history), opened from an icon on Matérias until BL-07 adds the bottom bar | ⬜ |
 | 9d | Progress on the screens: points card + weekly goal, "N de M lidos", "Continue lendo", text chips, reopen at the saved position (stored in Firestore when leaving the reading screen) | ⬜ |
 
@@ -127,4 +127,6 @@ users/{uid}
 
 **Known limit:** the rules make each attempt *coherent* (points = right answers × 10, answers = number of questions, server time), but not *honest*: students can read the correct answers, so someone who programs could save "5 de 5". Preventing that needs the server to grade the quiz (a Cloud Function, Blaze plan). Accepted for the TCC pilot.
 
-**Teachers:** for now any approved teacher can read any student's attempts; BL-11 (classes) narrows it to their own classes.
+**Teachers:** for now any approved teacher can read any student's attempts. The classes plan (BL-11) was dropped on 2026-12-18; the new teacher profile will decide who reads what.
+
+**9b notes:** the screens now receive one `StudentServices` (uid + content, progress and reading services), created once by `AuthGate`, instead of separate parameters: the idea Riverpod (BL-06) would automate. The result screen saves the attempt in `initState` without waiting for the server (offline, Firestore queues the write on the device); if the save fails, a warning offers "Tentar novamente". The quiz feedback says "Boa! +10 pontos", using `pointsPerCorrectAnswer`.

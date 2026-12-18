@@ -7,7 +7,8 @@ import 'package:delta_app/screens/pending_approval_screen.dart';
 import 'package:delta_app/screens/subjects_screen.dart';
 import 'package:delta_app/screens/teacher_home_screen.dart';
 import 'package:delta_app/services/auth_service.dart';
-import 'package:delta_app/services/content_repository.dart';
+
+import 'helpers/student_services.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -19,10 +20,10 @@ void main() {
     firestore: firestore,
   );
 
-  // The student screen reads Firestore since BL-08: give it the same fake.
+  // The student screens read Firestore since BL-08: give them the same fake.
   DeltaApp app(AuthService authService) => DeltaApp(
     authService: authService,
-    contentRepository: ContentRepository(firestore: firestore),
+    studentServices: (uid) => fakeStudentServices(firestore, uid: uid),
   );
 
   Future<void> saveProfile(String uid, String role) {

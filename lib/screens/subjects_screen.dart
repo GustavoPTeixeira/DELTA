@@ -2,36 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../models/subject_model.dart';
 import '../services/auth_service.dart';
-import '../services/content_repository.dart';
-import '../services/reading_store.dart';
+import '../services/student_services.dart';
 import '../widgets/error_view.dart';
 import 'profile_screen.dart';
 import 'subject_texts_screen.dart';
 
 /// "Matérias": the subjects come from Firestore (BL-08).
 class SubjectsScreen extends StatefulWidget {
-  /// Passed in so tests can use a fake Firestore; null in the real app.
-  final ContentRepository? contentRepository;
+  /// The signed-in student's services (content, progress, reading state).
+  final StudentServices services;
 
-  /// Reading state of the signed-in student (unlocked texts, text size).
-  final ReadingStore readingStore;
-
-  const SubjectsScreen({
-    super.key,
-    this.contentRepository,
-    required this.readingStore,
-  });
+  const SubjectsScreen({super.key, required this.services});
 
   @override
   State<SubjectsScreen> createState() => _SubjectsScreenState();
 }
 
 class _SubjectsScreenState extends State<SubjectsScreen> {
-  late final ContentRepository _content =
-      widget.contentRepository ?? ContentRepository();
-
   // Created once, not on every build (the same lesson as AuthGate).
-  late Stream<List<SubjectModel>> _subjects = _content.watchSubjects();
+  late Stream<List<SubjectModel>> _subjects = widget.services.content
+      .watchSubjects();
 
   @override
   Widget build(BuildContext context) {
@@ -70,8 +60,9 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
             return ErrorView(
               message: 'Não foi possível carregar as matérias. Verifique sua conexão.',
               // A new stream retries: the same trick as AuthGate.
-              onRetry: () =>
-                  setState(() => _subjects = _content.watchSubjects()),
+              onRetry: () => setState(
+                () => _subjects = widget.services.content.watchSubjects(),
+              ),
             );
           }
           if (!snapshot.hasData) {
@@ -100,8 +91,7 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
                       ),
                       builder: (_) => SubjectTextsScreen(
                         subject: subject,
-                        contentRepository: _content,
-                        readingStore: widget.readingStore,
+                        services: widget.services,
                       ),
                     ),
                   );

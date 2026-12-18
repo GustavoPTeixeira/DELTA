@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/reading_progress.dart';
 import '../models/text_model.dart';
-import '../services/content_repository.dart';
+import '../services/student_services.dart';
 import '../services/reading_store.dart';
 import 'quiz_screen.dart';
 
@@ -11,15 +11,13 @@ import 'quiz_screen.dart';
 class ReadingScreen extends StatefulWidget {
   final TextModel text;
   final String subjectName;
-  final ReadingStore readingStore;
-  final ContentRepository contentRepository;
+  final StudentServices services;
 
   const ReadingScreen({
     super.key,
     required this.text,
     required this.subjectName,
-    required this.readingStore,
-    required this.contentRepository,
+    required this.services,
   });
 
   @override
@@ -51,8 +49,8 @@ class _ReadingScreenState extends State<ReadingScreen> {
   }
 
   Future<void> _loadSaved() async {
-    final unlocked = await widget.readingStore.isUnlocked(widget.text);
-    final textSize = await widget.readingStore.textSizeIndex();
+    final unlocked = await widget.services.reading.isUnlocked(widget.text);
+    final textSize = await widget.services.reading.textSizeIndex();
     if (!mounted) return;
     setState(() {
       _unlocked = _unlocked || unlocked;
@@ -67,7 +65,9 @@ class _ReadingScreenState extends State<ReadingScreen> {
     final position = _scroll.position;
     final reached = reachedEndOfText(position.pixels, position.maxScrollExtent);
     // Once unlocked, it stays unlocked (TC06).
-    if (reached && !_unlocked) widget.readingStore.markUnlocked(widget.text);
+    if (reached && !_unlocked) {
+      widget.services.reading.markUnlocked(widget.text);
+    }
     setState(() {
       _progress = readingProgress(position.pixels, position.maxScrollExtent);
       _unlocked = _unlocked || reached;
@@ -76,7 +76,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
 
   void _setTextSize(int index) {
     setState(() => _textSize = index);
-    widget.readingStore.setTextSizeIndex(index);
+    widget.services.reading.setTextSizeIndex(index);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateProgress());
   }
 
@@ -87,8 +87,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
         builder: (_) => QuizScreen(
           text: widget.text,
           subjectName: widget.subjectName,
-          contentRepository: widget.contentRepository,
-          readingStore: widget.readingStore,
+          services: widget.services,
         ),
       ),
     );

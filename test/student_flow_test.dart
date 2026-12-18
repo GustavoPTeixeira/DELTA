@@ -4,12 +4,12 @@ import 'package:delta_app/screens/quiz_screen.dart';
 import 'package:delta_app/screens/reading_screen.dart';
 import 'package:delta_app/screens/subject_texts_screen.dart';
 import 'package:delta_app/screens/subjects_screen.dart';
-import 'package:delta_app/services/content_repository.dart';
-import 'package:delta_app/services/reading_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/student_services.dart';
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -52,10 +52,7 @@ void main() {
   Future<void> openApp(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: SubjectsScreen(
-          contentRepository: ContentRepository(firestore: firestore),
-          readingStore: ReadingStore(userId: 'ana'),
-        ),
+        home: SubjectsScreen(services: fakeStudentServices(firestore)),
       ),
     );
     await tester.pumpAndSettle();
@@ -133,5 +130,45 @@ void main() {
     await tapAndSettle(tester, 'Voltar às matérias');
     expect(find.byType(SubjectsScreen), findsOneWidget);
     expect(find.byType(SubjectTextsScreen), findsNothing);
+  });
+
+  group('saving attempts (BL-09)', () {
+    Future<int> attemptCount() async =>
+        (await firestore.collection('users/ana/attempts').get()).size;
+
+    testWidgets('TC02: "Refazer" and finishing again saves two attempts', (
+      tester,
+    ) async {
+      await openApp(tester);
+      await tapAndSettle(tester, 'Língua Portuguesa');
+      await readAndAnswer(tester, 'Texto um');
+      expect(await attemptCount(), 1);
+
+      await tapAndSettle(tester, 'Refazer');
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.text('A'));
+        await tester.pump();
+        await tapAndSettle(tester, 'Confirmar resposta');
+        await tapAndSettle(tester, i < 4 ? 'Próxima questão' : 'Ver resultado');
+      }
+      expect(await attemptCount(), 2);
+    });
+
+    testWidgets('TC03: leaving mid-quiz saves nothing', (tester) async {
+      await openApp(tester);
+      await tapAndSettle(tester, 'Língua Portuguesa');
+      await tapAndSettle(tester, 'Texto um');
+      await tapAndSettle(tester, 'Responder questionário');
+      await tester.tap(find.text('A'));
+      await tester.pump();
+      await tapAndSettle(tester, 'Confirmar resposta');
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, 'Sair');
+
+      expect(find.byType(ReadingScreen), findsOneWidget);
+      expect(await attemptCount(), 0);
+    });
   });
 }

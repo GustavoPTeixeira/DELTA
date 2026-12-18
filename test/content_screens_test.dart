@@ -2,10 +2,11 @@ import 'package:delta_app/models/subject_model.dart';
 import 'package:delta_app/screens/subject_texts_screen.dart';
 import 'package:delta_app/screens/subjects_screen.dart';
 import 'package:delta_app/services/content_repository.dart';
-import 'package:delta_app/services/reading_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/student_services.dart';
 
 /// Fails the first time the subjects are loaded, then works: like a phone
 /// that was offline and got its connection back.
@@ -64,8 +65,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: SubjectsScreen(
-          contentRepository: repo,
-          readingStore: ReadingStore(userId: 'ana'),
+          services: fakeStudentServices(firestore, content: repo),
         ),
       ),
     );

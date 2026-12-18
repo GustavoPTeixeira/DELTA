@@ -42,7 +42,7 @@ service cloud.firestore {
     //                                           correctOptionIndex (0..4), explanation (optional)
     //   Students only see published texts and their questions.
     //
-    // Collection: classes (Teacher-managed, BL-11)
+    // Collection: classes (Teacher-managed, BL-11; dropped 2026-12-18: no classes, to be removed with the teacher redesign)
     //   - Read access: authenticated users (students & teachers)
     //   - Write access: restricted strictly to users with role == 'teacher'
     //
@@ -241,7 +241,7 @@ service cloud.firestore {
       allow delete: if false;
 
       // BL-09: the student's quiz history. Approved teachers can read it for
-      // the dashboard (BL-12; BL-11 will narrow it to their own classes).
+      // the dashboard (BL-12; the teacher redesign will decide who reads what).
       // Nobody edits or deletes it, so the history stays reliable.
       match /attempts/{attemptId} {
         allow read: if isOwner(userId) || isTeacher();

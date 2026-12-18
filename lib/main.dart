@@ -11,8 +11,7 @@ import 'screens/pending_approval_screen.dart';
 import 'screens/subjects_screen.dart';
 import 'screens/teacher_home_screen.dart';
 import 'services/auth_service.dart';
-import 'services/content_repository.dart';
-import 'services/reading_store.dart';
+import 'services/student_services.dart';
 
 /// Set with: flutter run --dart-define=USE_EMULATORS=true
 const bool useEmulators = bool.fromEnvironment('USE_EMULATORS');
@@ -37,10 +36,14 @@ Future<void> _connectToEmulators() async {
   debugPrint('DELTA is using the local Firebase emulators at $host');
 }
 
+/// Builds the student's services for a uid. Tests pass one that uses a fake
+/// Firestore; the real app uses [StudentServices.forUser].
+typedef StudentServicesFactory = StudentServices Function(String uid);
+
 class DeltaApp extends StatelessWidget {
   final AuthService? authService;
-  final ContentRepository? contentRepository;
-  const DeltaApp({super.key, this.authService, this.contentRepository});
+  final StudentServicesFactory? studentServices;
+  const DeltaApp({super.key, this.authService, this.studentServices});
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +56,7 @@ class DeltaApp extends StatelessWidget {
       ),
       home: AuthGate(
         authService: authService,
-        contentRepository: contentRepository,
+        studentServices: studentServices,
       ),
     );
   }
@@ -62,8 +65,8 @@ class DeltaApp extends StatelessWidget {
 /// Decides the first screen from the signed-in user and their role.
 class AuthGate extends StatefulWidget {
   final AuthService? authService;
-  final ContentRepository? contentRepository;
-  const AuthGate({super.key, this.authService, this.contentRepository});
+  final StudentServicesFactory? studentServices;
+  const AuthGate({super.key, this.authService, this.studentServices});
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -83,6 +86,17 @@ class _AuthGateState extends State<AuthGate> {
       _profileStream = _authService.watchUserProfile(uid);
     }
     return _profileStream!;
+  }
+
+  // Created once per signed-in student, like the profile stream.
+  StudentServices? _services;
+
+  StudentServices _servicesFor(String uid) {
+    if (_services?.uid != uid) {
+      final create = widget.studentServices ?? StudentServices.forUser;
+      _services = create(uid);
+    }
+    return _services!;
   }
 
   @override
@@ -126,10 +140,7 @@ class _AuthGateState extends State<AuthGate> {
             if (profile.isPendingTeacher) {
               return PendingApprovalScreen(authService: widget.authService);
             }
-            return SubjectsScreen(
-              contentRepository: widget.contentRepository,
-              readingStore: ReadingStore(userId: profile.uid),
-            );
+            return SubjectsScreen(services: _servicesFor(profile.uid));
           },
         );
       },

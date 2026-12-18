@@ -3,10 +3,11 @@ import 'package:delta_app/models/text_model.dart';
 import 'package:delta_app/screens/quiz_screen.dart';
 import 'package:delta_app/screens/result_screen.dart';
 import 'package:delta_app/services/content_repository.dart';
-import 'package:delta_app/services/reading_store.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/student_services.dart';
 
 /// Fails the first time the questions are loaded, then works.
 class FlakyQuestionsRepository extends ContentRepository {
@@ -60,7 +61,7 @@ void main() {
 
   /// Opens the quiz on top of another screen, like the app does.
   Future<void> openQuiz(WidgetTester tester, {ContentRepository? repo}) async {
-    final repository = repo ?? ContentRepository(firestore: firestore);
+    final services = fakeStudentServices(firestore, content: repo);
     await tester.pumpWidget(
       MaterialApp(
         home: Builder(
@@ -73,8 +74,7 @@ void main() {
                     builder: (_) => QuizScreen(
                       text: text,
                       subjectName: 'Língua Portuguesa',
-                      contentRepository: repository,
-                      readingStore: ReadingStore(userId: 'ana'),
+                      services: services,
                     ),
                   ),
                 ),
@@ -138,13 +138,13 @@ void main() {
     },
   );
 
-  testWidgets('a right answer shows "Boa! Você acertou." and ✓', (
+  testWidgets('a right answer shows "Boa! +10 pontos" and ✓ (BL-09)', (
     tester,
   ) async {
     await openQuiz(tester);
     await answer(tester, 1);
 
-    expect(find.text('Boa! Você acertou.'), findsOneWidget);
+    expect(find.text('Boa! +10 pontos'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
     expect(find.byIcon(Icons.cancel), findsNothing);
   });

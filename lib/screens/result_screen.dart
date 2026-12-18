@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
 
+import '../logic/gamification.dart';
 import '../logic/grading.dart';
 import '../logic/quiz_session.dart';
+import '../models/attempt_model.dart';
 import '../models/text_model.dart';
-import '../services/content_repository.dart';
-import '../services/reading_store.dart';
+import '../services/student_services.dart';
 import 'quiz_screen.dart';
 import 'reading_screen.dart';
 import 'subject_texts_screen.dart';
 
 /// "Resultado" (BL-08, RF5 output): the grade (nota), the review of each
-/// question and what to do next.
+/// question and what to do next. Saves the attempt as soon as it opens
+/// (BL-09), so closing the app doesn't lose the result.
 class ResultScreen extends StatefulWidget {
   final QuizSession session;
   final TextModel text;
   final String subjectName;
-  final ContentRepository contentRepository;
-  final ReadingStore readingStore;
+  final StudentServices services;
 
   const ResultScreen({
     super.key,
     required this.session,
     required this.text,
     required this.subjectName,
-    required this.contentRepository,
-    required this.readingStore,
+    required this.services,
   });
 
   @override
@@ -35,9 +35,39 @@ class _ResultScreenState extends State<ResultScreen> {
   // Looked up once: the next published text of the same subject, if any.
   late final Future<TextModel?> _nextText = _findNextText();
 
+  bool _saveFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Once per result screen: "Refazer" opens a new one, so a new attempt.
+    _saveAttempt();
+  }
+
+  /// The screen doesn't wait for the server: offline, Firestore keeps the
+  /// write in a queue on the device and sends it when the connection returns.
+  Future<void> _saveAttempt() async {
+    final session = widget.session;
+    final attempt = AttemptModel(
+      subjectId: widget.text.subjectId,
+      textId: widget.text.id,
+      textTitle: widget.text.title,
+      correct: session.correctCount,
+      total: session.questions.length,
+      answers: [for (final answer in session.answers) answer ?? -1],
+      pointsEarned: pointsFor(session.correctCount),
+    );
+    try {
+      await widget.services.progress.saveAttempt(widget.services.uid, attempt);
+      if (mounted && _saveFailed) setState(() => _saveFailed = false);
+    } catch (_) {
+      if (mounted) setState(() => _saveFailed = true);
+    }
+  }
+
   Future<TextModel?> _findNextText() async {
     try {
-      final texts = await widget.contentRepository
+      final texts = await widget.services.content
           .watchTexts(widget.text.subjectId)
           .first;
       final index = texts.indexWhere((t) => t.id == widget.text.id);
@@ -62,8 +92,7 @@ class _ResultScreenState extends State<ResultScreen> {
         builder: (_) => ReadingScreen(
           text: next,
           subjectName: widget.subjectName,
-          readingStore: widget.readingStore,
-          contentRepository: widget.contentRepository,
+          services: widget.services,
         ),
       ),
     );
@@ -75,8 +104,7 @@ class _ResultScreenState extends State<ResultScreen> {
         builder: (_) => QuizScreen(
           text: widget.text,
           subjectName: widget.subjectName,
-          contentRepository: widget.contentRepository,
-          readingStore: widget.readingStore,
+          services: widget.services,
         ),
       ),
     );
@@ -149,6 +177,19 @@ class _ResultScreenState extends State<ResultScreen> {
               textAlign: TextAlign.center,
               style: textTheme.titleLarge,
             ),
+            const SizedBox(height: 4),
+            Text(
+              '+${pointsFor(correct)} pontos',
+              textAlign: TextAlign.center,
+              style: textTheme.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (_saveFailed) ...[
+              const SizedBox(height: 16),
+              _SaveFailedBanner(onRetry: _saveAttempt),
+            ],
             const SizedBox(height: 32),
             Text('Revisão', style: textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -190,6 +231,33 @@ class _ResultScreenState extends State<ResultScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Shown when the attempt couldn't be saved (e.g. the server refused it).
+/// The result stays on screen; the student can try again.
+class _SaveFailedBanner extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _SaveFailedBanner({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.orange.shade50,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off, color: Colors.orange),
+          const SizedBox(width: 8),
+          const Expanded(child: Text('Não foi possível salvar seu resultado.')),
+          TextButton(onPressed: onRetry, child: const Text('Tentar novamente')),
+        ],
       ),
     );
   }
