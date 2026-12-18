@@ -175,6 +175,22 @@ service cloud.firestore {
              attempt.finishedAt == request.time;
     }
 
+    // BL-09 (9e): where the student stopped reading a text ("Continue lendo").
+    // One document per text, so its ID must be "subjectId__textId".
+    function isValidReadingPosition(readingId) {
+      let reading = request.resource.data;
+      return hasOnlyAllowedFields(['subjectId', 'textId', 'textTitle', 'progress', 'updatedAt']) &&
+             hasRequiredFields(['subjectId', 'textId', 'textTitle', 'progress', 'updatedAt']) &&
+             validStringLength('subjectId', 1, 100) &&
+             validStringLength('textId', 1, 100) &&
+             validStringLength('textTitle', 1, 200) &&
+             readingId == reading.subjectId + '__' + reading.textId &&
+             // a share of the text, not pixels: 0 at the top, 1 at the end
+             reading.progress is number && reading.progress >= 0 && reading.progress <= 1 &&
+             // the server's time: the most recent one decides "Continue lendo"
+             reading.updatedAt == request.time;
+    }
+
     // BL-08: a subject card
     function isValidSubject() {
       return hasOnlyAllowedFields(['name', 'order']) &&
@@ -247,6 +263,14 @@ service cloud.firestore {
         allow read: if isOwner(userId) || isTeacher();
         allow create: if isOwner(userId) && isValidAttempt();
         allow update, delete: if false;
+      }
+
+      // BL-09 (9e): the reading positions are only the student's. Teachers
+      // don't need them (LGPD: collect and show only what's needed).
+      match /reading/{readingId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidReadingPosition(readingId);
+        allow delete: if false;
       }
     }
 

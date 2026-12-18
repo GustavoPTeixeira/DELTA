@@ -13,11 +13,16 @@ class ReadingScreen extends StatefulWidget {
   final String subjectName;
   final StudentServices services;
 
+  /// Where the student stopped last time, from 0.0 to 1.0 (BL-09, 9e).
+  /// 0 opens at the top.
+  final double startAt;
+
   const ReadingScreen({
     super.key,
     required this.text,
     required this.subjectName,
     required this.services,
+    this.startAt = 0,
   });
 
   @override
@@ -44,6 +49,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
 
   @override
   void dispose() {
+    _savePosition();
     _scroll.dispose();
     super.dispose();
   }
@@ -56,8 +62,28 @@ class _ReadingScreenState extends State<ReadingScreen> {
       _unlocked = _unlocked || unlocked;
       _textSize = textSize;
     });
-    // A different text size changes the text's height: measure again.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _updateProgress());
+    // A different text size changes the text's height: measure again, then
+    // go back to where the student stopped (BL-09, 9e).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _restorePosition();
+      _updateProgress();
+    });
+  }
+
+  // The saved share of the text, applied to how far it scrolls now: the
+  // same point on any screen and text size.
+  void _restorePosition() {
+    if (!mounted || !_scroll.hasClients || widget.startAt <= 0) return;
+    _scroll.jumpTo(widget.startAt * _scroll.position.maxScrollExtent);
+  }
+
+  // Saved when leaving the screen (BL-09, 9e). Without awaiting: Firestore
+  // keeps the write (even offline), and leaving never waits for the network.
+  void _savePosition() {
+    if (!shouldSaveReadingPosition(_progress, widget.startAt)) return;
+    widget.services.progress
+        .saveReadingPosition(widget.services.uid, widget.text, _progress)
+        .ignore();
   }
 
   void _updateProgress() {

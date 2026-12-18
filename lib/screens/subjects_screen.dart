@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../logic/gamification.dart';
+import '../logic/reading_progress.dart';
 import '../models/attempt_model.dart';
+import '../models/reading_position_model.dart';
 import '../models/subject_model.dart';
 import '../models/text_model.dart';
 import '../services/auth_service.dart';
@@ -9,6 +11,7 @@ import '../services/student_services.dart';
 import '../widgets/error_view.dart';
 import 'profile_screen.dart';
 import 'progress_screen.dart';
+import 'reading_screen.dart';
 import 'subject_texts_screen.dart';
 
 /// "Matérias": the subjects come from Firestore (BL-08).
@@ -34,6 +37,12 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
   late final Stream<int> _goal = widget.services.progress.watchWeeklyGoal(
     widget.services.uid,
   );
+
+  // BL-09 (9e): where the student stopped reading, for "Continue lendo".
+  late final Stream<List<ReadingPositionModel>> _reading = widget
+      .services
+      .progress
+      .watchReading(widget.services.uid);
 
   @override
   Widget build(BuildContext context) {
@@ -94,24 +103,44 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
               // Without the history (loading or an error) the subjects still
               // work; the card and the counts just start from zero.
               final attempts = attemptsSnapshot.data ?? const <AttemptModel>[];
-              return ListView(
-                children: [
-                  _PointsCard(
-                    attempts: attempts,
-                    goal: _goal,
-                    onChangeGoal: _changeGoal,
-                    onOpenProgress: _openProgress,
-                  ),
-                  for (final subject in subjects) ...[
-                    _SubjectTile(
-                      subject: subject,
-                      services: widget.services,
-                      readTextIds: textsReadIn(subject.id, attempts),
-                      onTap: () => _openSubject(subject),
-                    ),
-                    const Divider(height: 1),
-                  ],
-                ],
+              return StreamBuilder<List<ReadingPositionModel>>(
+                stream: _reading,
+                builder: (context, readingSnapshot) {
+                  // The last text in progress, if its subject is listed.
+                  final inProgress = textInProgress(
+                    readingSnapshot.data ?? const <ReadingPositionModel>[],
+                    attempts,
+                  );
+                  final subjectOfText = {
+                    for (final subject in subjects) subject.id: subject,
+                  }[inProgress?.subjectId];
+                  return ListView(
+                    children: [
+                      if (inProgress != null && subjectOfText != null)
+                        _ContinueReadingCard(
+                          position: inProgress,
+                          subjectName: subjectOfText.name,
+                          onTap: () =>
+                              _continueReading(subjectOfText, inProgress),
+                        ),
+                      _PointsCard(
+                        attempts: attempts,
+                        goal: _goal,
+                        onChangeGoal: _changeGoal,
+                        onOpenProgress: _openProgress,
+                      ),
+                      for (final subject in subjects) ...[
+                        _SubjectTile(
+                          subject: subject,
+                          services: widget.services,
+                          readTextIds: textsReadIn(subject.id, attempts),
+                          onTap: () => _openSubject(subject),
+                        ),
+                        const Divider(height: 1),
+                      ],
+                    ],
+                  );
+                },
               );
             },
           );
@@ -127,6 +156,44 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
         settings: const RouteSettings(name: SubjectTextsScreen.routeName),
         builder: (_) =>
             SubjectTextsScreen(subject: subject, services: widget.services),
+      ),
+    );
+  }
+
+  /// "Continue lendo" (BL-09, 9e): the subject's texts and, on top, the text
+  /// at the saved position. The texts stay underneath so "Voltar aos textos"
+  /// on the result still finds them.
+  Future<void> _continueReading(
+    SubjectModel subject,
+    ReadingPositionModel position,
+  ) async {
+    TextModel? text;
+    try {
+      text = await widget.services.content.getText(
+        position.subjectId,
+        position.textId,
+      );
+    } catch (_) {
+      // Offline, or the text was unpublished (the rules refuse it).
+    }
+    if (!mounted) return;
+    if (text == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir o texto.')),
+      );
+      return;
+    }
+    final opened = text;
+    _openSubject(subject);
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ReadingScreen(
+          text: opened,
+          subjectName: subject.name,
+          services: widget.services,
+          startAt: position.progress,
+        ),
       ),
     );
   }
@@ -172,6 +239,42 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
         const SnackBar(content: Text('Não foi possível salvar a meta.')),
       );
     }
+  }
+}
+
+/// "Continue lendo" (BL-09, 9e): the last text in progress, at the top of
+/// Matérias. It's only built when there is one (TC13).
+class _ContinueReadingCard extends StatelessWidget {
+  final ReadingPositionModel position;
+  final String subjectName;
+  final VoidCallback onTap;
+
+  const _ContinueReadingCard({
+    required this.position,
+    required this.subjectName,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: ListTile(
+        leading: const Icon(Icons.menu_book_outlined),
+        title: const Text('Continue lendo'),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('${position.textTitle} · $subjectName'),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(value: position.progress),
+          ],
+        ),
+        trailing: Text('${(position.progress * 100).round()}%'),
+        onTap: onTap,
+      ),
+    );
   }
 }
 
