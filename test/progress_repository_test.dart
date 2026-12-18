@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:delta_app/models/attempt_model.dart';
+import 'package:delta_app/models/reading_position_model.dart';
+import 'package:delta_app/models/text_model.dart';
 import 'package:delta_app/services/progress_repository.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,6 +103,86 @@ void main() {
       expect(() => repository.setWeeklyGoal('ana', 8), throwsArgumentError);
       final user = await firestore.collection('users').doc('ana').get();
       expect(user.data()!.containsKey('weeklyGoal'), isFalse);
+    });
+  });
+
+  group('ReadingPositionModel (BL-09, 9e)', () {
+    test('reads every field, with updatedAt as a date', () {
+      final updated = DateTime(2026, 12, 18, 9);
+      final model = ReadingPositionModel.fromMap({
+        'subjectId': 'lingua-portuguesa',
+        'textId': 'nova-lingua-brasileira',
+        'textTitle': 'Nova língua brasileira',
+        'progress': 0.38,
+        'updatedAt': Timestamp.fromDate(updated),
+      });
+
+      expect(model.textKey, 'lingua-portuguesa/nova-lingua-brasileira');
+      expect(model.progress, 0.38);
+      expect(model.updatedAt, updated);
+    });
+
+    test('a progress saved as a whole number (1) is read as 1.0', () {
+      final model = ReadingPositionModel.fromMap({'progress': 1});
+      expect(model.progress, 1.0);
+    });
+
+    test('the document ID joins the subject and the text', () {
+      expect(
+        ReadingPositionModel.idFor(
+          'lingua-portuguesa',
+          'nova-lingua-brasileira',
+        ),
+        'lingua-portuguesa__nova-lingua-brasileira',
+      );
+    });
+  });
+
+  group('Reading position (BL-09, 9e)', () {
+    const text = TextModel(
+      id: 'nova-lingua-brasileira',
+      subjectId: 'lingua-portuguesa',
+      title: 'Nova língua brasileira',
+      body: 'Primeiro parágrafo.',
+      author: 'Valentina Leite',
+      source: 'Ciência Hoje das Crianças',
+      readingTimeMin: 3,
+      order: 1,
+      status: 'published',
+    );
+
+    test(
+      'saveReadingPosition keeps one document per text, with the server time',
+      () async {
+        await repository.saveReadingPosition('ana', text, 0.38);
+        await repository.saveReadingPosition('ana', text, 0.75);
+
+        final saved = await firestore.collection('users/ana/reading').get();
+        expect(saved.docs, hasLength(1));
+        expect(
+          saved.docs.single.id,
+          'lingua-portuguesa__nova-lingua-brasileira',
+        );
+        expect(saved.docs.single.data()['progress'], 0.75);
+        expect(saved.docs.single.data()['textTitle'], 'Nova língua brasileira');
+        expect(saved.docs.single.data()['updatedAt'], isA<Timestamp>());
+      },
+    );
+
+    test('watchReading lists the most recent first', () async {
+      final reading = firestore.collection('users/ana/reading');
+      for (final (textId, day) in [('a', 14), ('c', 16), ('b', 15)]) {
+        await reading.doc('lingua-portuguesa__$textId').set({
+          'subjectId': 'lingua-portuguesa',
+          'textId': textId,
+          'textTitle': 'Texto $textId',
+          'progress': 0.5,
+          'updatedAt': Timestamp.fromDate(DateTime(2026, 12, day)),
+        });
+      }
+
+      final list = await repository.watchReading('ana').first;
+      expect(list.map((p) => p.textId), ['c', 'b', 'a']);
     });
   });
 }

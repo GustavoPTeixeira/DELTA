@@ -32,13 +32,19 @@ void main() {
     status: 'published',
   );
 
-  Future<void> openReading(WidgetTester tester, TextModel text) async {
+  Future<void> openReading(
+    WidgetTester tester,
+    TextModel text, {
+    double startAt = 0,
+    FakeFirebaseFirestore? firestore,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ReadingScreen(
           text: text,
           subjectName: 'Língua Portuguesa',
-          services: fakeStudentServices(FakeFirebaseFirestore()),
+          services: fakeStudentServices(firestore ?? FakeFirebaseFirestore()),
+          startAt: startAt,
         ),
       ),
     );
@@ -133,5 +139,59 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(QuizScreen), findsOneWidget);
+  });
+
+  group('reading position (BL-09, 9e)', () {
+    ScrollPosition scrollPosition(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(SingleChildScrollView),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+
+    Future<List<Map<String, dynamic>>> savedPositions(
+      FakeFirebaseFirestore firestore,
+    ) async {
+      final saved = await firestore.collection('users/ana/reading').get();
+      return [for (final doc in saved.docs) doc.data()];
+    }
+
+    testWidgets('TC13: reopens where the student stopped', (tester) async {
+      await openReading(tester, textWith(longParagraphs), startAt: 0.5);
+
+      final position = scrollPosition(tester);
+      expect(position.pixels, closeTo(position.maxScrollExtent * 0.5, 1));
+      expect(find.textContaining('50% lido'), findsOneWidget);
+    });
+
+    testWidgets('leaving after reading saves the position', (tester) async {
+      final firestore = FakeFirebaseFirestore();
+      await openReading(tester, textWith(longParagraphs), firestore: firestore);
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -200),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.pumpWidget(const SizedBox()); // leaves the screen
+      await tester.pump();
+
+      final saved = await savedPositions(firestore);
+      expect(saved, hasLength(1));
+      expect(saved.single['textId'], 'nova-lingua-brasileira');
+      expect(saved.single['progress'], allOf(greaterThan(0), lessThan(1)));
+    });
+
+    testWidgets('opening and closing a text saves nothing', (tester) async {
+      final firestore = FakeFirebaseFirestore();
+      await openReading(tester, textWith(longParagraphs), firestore: firestore);
+
+      await tester.pumpWidget(const SizedBox()); // leaves without scrolling
+      await tester.pump();
+
+      expect(await savedPositions(firestore), isEmpty);
+    });
   });
 }
