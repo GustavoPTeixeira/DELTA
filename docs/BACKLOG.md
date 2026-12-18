@@ -42,7 +42,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 |---|---|---|---|
 | **0 · Close what's open** | Finish the teacher role and clean up the repo | BL-19, BL-00 | 6 |
 | **1 · Make what exists correct** | RF1 sign-up, RF2 login, RF3 profile work and are safe | BL-05, BL-01, BL-02, BL-03 | 13 |
-| **2 · Student learning loop** | RF4 reading → RF5 quiz → result → progress | BL-08, BL-09 | 16 |
+| **2 · Student learning loop** | RF4 reading → RF5 quiz → result → progress; 5 random questions per attempt | BL-08, BL-09, BL-20 | 21 |
 | **3 · Teacher** | New teacher profile (2026-12-18): no classes. Teachers **add texts** (with questions) that are open to every student, and **evaluate the texts** in the system | BL-12 (to be refined) | 8 |
 | **4 · Safety and compliance** | Minors' privacy, account deletion, test gaps | BL-13, BL-04 | 10 |
 | **🎨 Layout** | New visual identity, usability test, stores | BL-07, BL-10, BL-14 | 16 |
@@ -63,6 +63,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 **Phase 2 · Student learning loop**
 - [x] **BL-08:** ✅ models + `ContentRepository` · ✅ content seed (TCC text + 5 questions, in production) · ✅ subjects → texts → reading → quiz (5 × 5) · ✅ quiz unlocks after reading · ✅ result screen with the grade · ✅ rules + tests · ❓ review the questions with the advisor
 - [ ] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ⬜ 9c Progresso screen (in review) · ⬜ 9d progress on the screens (incl. "Continue lendo", moved from BL-08) · ❓ validate the levels with the advisor
+- [ ] **BL-20:** question bank (5+ questions per text) · 5 drawn at random on every attempt · alternatives shuffled · attempts store the drawn questions · more questions for the TCC text (with the advisor)
 
 **Phase 3 · Teacher**
 - [ ] ~~**BL-11:** classes with a join code~~ **dropped 2026-12-18:** there will be no classes; the teacher profile is being redesigned
@@ -94,6 +95,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
+| BL-20 | Question bank: 5 random questions per attempt (new draw on "Refazer"), shuffled alternatives, attempts store the drawn questions (decided 2026-12-18) | Story | 5 | 2 | BL-09 | [16](tickets/16-question-bank-random-draw.md) | — |
 
 ## 🗂️ Backlog
 
