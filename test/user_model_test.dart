@@ -126,6 +126,18 @@ void main() {
     );
   });
 
+  group('weeklyGoal (BL-09)', () {
+    test('defaults to 3 texts when the profile has no goal yet', () {
+      final user = UserModel.fromMap({'name': 'Ana'}, 'ana');
+      expect(user.weeklyGoal, 3);
+    });
+
+    test('reads the goal the student chose', () {
+      final user = UserModel.fromMap({'name': 'Ana', 'weeklyGoal': 5}, 'ana');
+      expect(user.weeklyGoal, 5);
+    });
+  });
+
   group('UserRole teacher_pending (BL-19)', () {
     test(
       'should parse teacher_pending from Firestore and expose isPendingTeacher',
