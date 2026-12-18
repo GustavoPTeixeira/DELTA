@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:delta_app/logic/quiz_session.dart';
 import 'package:delta_app/models/question_model.dart';
 import 'package:delta_app/models/text_model.dart';
@@ -105,6 +107,25 @@ void main() {
       expect(attempts.single, containsPair('total', 5));
       expect(attempts.single, containsPair('answers', [1, 3, 0, 2, 0]));
       expect(attempts.single, containsPair('pointsEarned', 40));
+    });
+
+    testWidgets('BL-20 TC05: saves the drawn questions and their order', (
+      tester,
+    ) async {
+      final session = QuizSession.draw(questions, random: Random(8));
+      for (var i = 0; i < 5; i++) {
+        session
+          ..select(0) // always the A shown
+          ..confirm();
+        if (!session.isLast) session.next();
+      }
+
+      await openResult(tester, session);
+
+      final saved = (await savedAttempts()).single;
+      expect(saved['questionIds'], session.questionIds);
+      expect(saved['optionOrders'], session.encodedOptionOrders);
+      expect(saved['answers'], [0, 0, 0, 0, 0]); // the letters shown
     });
 
     testWidgets('Scenario 1: the result shows the points earned', (

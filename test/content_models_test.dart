@@ -92,5 +92,29 @@ void main() {
       expect(question.options, hasLength(5));
       expect(question.toMap(), map);
     });
+
+    test('BL-20 TC03: withOptionOrder shuffles and the answer follows', () {
+      const question = QuestionModel(
+        id: 'q1',
+        order: 1,
+        statement: 'Por quê?',
+        options: ['Escrita', 'Pronúncia', 'Semelhante', 'Parecida', 'Vocábulo'],
+        correctOptionIndex: 1, // "Pronúncia" is the B
+      );
+
+      // A shows the original 2, B the original 0, C the 4, D the 1, E the 3.
+      final shown = question.withOptionOrder([2, 0, 4, 1, 3]);
+
+      expect(shown.options, [
+        'Semelhante',
+        'Escrita',
+        'Vocábulo',
+        'Pronúncia',
+        'Parecida',
+      ]);
+      expect(shown.correctOptionIndex, 3); // "Pronúncia" is now the D
+      expect(shown.id, 'q1');
+      expect(shown.statement, 'Por quê?');
+    });
   });
 }

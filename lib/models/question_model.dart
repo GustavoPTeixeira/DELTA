@@ -19,6 +19,21 @@ class QuestionModel {
     this.explanation,
   });
 
+  /// The same question with the alternatives in the order shown (BL-20).
+  /// [shown] lists the original index of each alternative from A to E, so
+  /// [2, 0, 4, 1, 3] shows the original C as A. The right answer follows
+  /// its alternative.
+  QuestionModel withOptionOrder(List<int> shown) {
+    return QuestionModel(
+      id: id,
+      order: order,
+      statement: statement,
+      options: [for (final original in shown) options[original]],
+      correctOptionIndex: shown.indexOf(correctOptionIndex),
+      explanation: explanation,
+    );
+  }
+
   /// The id is the document ID, so it isn't stored as a field.
   Map<String, dynamic> toMap() {
     return {

@@ -38,4 +38,5 @@ The app's UI copy stays in Portuguese (pt-BR) because that is what students see,
 - **BL-02:** Cloud Function (Blaze plan, paid) or the free alternative for login by username.
 - **BL-08:** review the questions with the advisor: wrong alternatives for questions 2 to 5, and the fix for question 4 of Appendix D.
 - **BL-09:** validate the point levels (Faísca 0, Feixe 200, Prisma 550, Espectro 1000).
+- **BL-20:** approve the new alternative E of question 1 ("Pelo vocabulário muito diferente do usado em Portugal.", replacing "Nenhuma das anteriores.", which can't be shuffled).
 - **BL-14:** choose the final app ID before the first store upload; it can't be changed later.

@@ -157,18 +157,25 @@ service cloud.firestore {
     // BL-09: a finished quiz, saved once by its owner. The fields must be
     // coherent with each other; the rules can't tell whether the answers are
     // honest (students can read the correct answers; see the code evaluation).
+    // BL-20: it also stores the drawn questions, in the order shown, and the
+    // order of the alternatives shown for each one (e.g. "20413").
     function isValidAttempt() {
       let attempt = request.resource.data;
       return hasOnlyAllowedFields(['subjectId', 'textId', 'textTitle', 'correct', 'total',
-                                   'answers', 'pointsEarned', 'finishedAt']) &&
+                                   'answers', 'questionIds', 'optionOrders',
+                                   'pointsEarned', 'finishedAt']) &&
              hasRequiredFields(['subjectId', 'textId', 'textTitle', 'correct', 'total',
-                                'answers', 'pointsEarned', 'finishedAt']) &&
+                                'answers', 'questionIds', 'optionOrders',
+                                'pointsEarned', 'finishedAt']) &&
              validStringLength('subjectId', 1, 100) &&
              validStringLength('textId', 1, 100) &&
              validStringLength('textTitle', 1, 200) &&
              attempt.total is int && attempt.total >= 1 && attempt.total <= 20 &&
              attempt.correct is int && attempt.correct >= 0 && attempt.correct <= attempt.total &&
              attempt.answers is list && attempt.answers.size() == attempt.total &&
+             // BL-20: one drawn question and one alternative order per answer
+             attempt.questionIds is list && attempt.questionIds.size() == attempt.total &&
+             attempt.optionOrders is list && attempt.optionOrders.size() == attempt.total &&
              // 10 points per right answer: nobody saves "+1000 pontos"
              attempt.pointsEarned == attempt.correct * 10 &&
              // the server's time: nobody fakes a date to keep a streak

@@ -12,8 +12,17 @@ class AttemptModel {
   final int correct;
   final int total;
 
-  /// The chosen alternative for each question (0 = A … 4 = E).
+  /// The chosen alternative for each question, as shown (0 = A … 4 = E).
   final List<int> answers;
+
+  /// BL-20: the ids of the drawn questions, in the order shown. Empty in
+  /// attempts from before BL-20, when the quiz showed the first 5 in order.
+  final List<String> questionIds;
+
+  /// BL-20: for each question, the order of the alternatives shown, as a
+  /// short string: "20413" means A showed the original alternative 2, B the
+  /// original 0, and so on (Firestore has no lists inside lists).
+  final List<String> optionOrders;
 
   /// Always correct × 10; the rules refuse anything else.
   final int pointsEarned;
@@ -30,6 +39,8 @@ class AttemptModel {
     required this.total,
     required this.answers,
     required this.pointsEarned,
+    this.questionIds = const [],
+    this.optionOrders = const [],
     this.finishedAt,
   });
 
@@ -49,6 +60,8 @@ class AttemptModel {
           (answer as num).toInt(),
       ],
       pointsEarned: (map['pointsEarned'] as num?)?.toInt() ?? 0,
+      questionIds: List<String>.from(map['questionIds'] as List? ?? []),
+      optionOrders: List<String>.from(map['optionOrders'] as List? ?? []),
       finishedAt: (map['finishedAt'] as Timestamp?)?.toDate(),
     );
   }
@@ -61,6 +74,8 @@ class AttemptModel {
     'correct': correct,
     'total': total,
     'answers': answers,
+    'questionIds': questionIds,
+    'optionOrders': optionOrders,
     'pointsEarned': pointsEarned,
   };
 }

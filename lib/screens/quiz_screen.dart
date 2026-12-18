@@ -115,7 +115,11 @@ class _QuizScreenState extends State<QuizScreen> {
                 ),
               );
             }
-            final session = _session ??= QuizSession(snapshot.data!);
+            // BL-20: 5 drawn questions with shuffled alternatives, drawn
+            // again every time the quiz opens ("Refazer" included).
+            final session = _session ??= widget.services.newQuiz(
+              snapshot.data!,
+            );
             // The button lives inside the FutureBuilder: it only redraws its
             // own part of the screen, so a bottomNavigationBar outside it
             // would stay empty until some later setState.

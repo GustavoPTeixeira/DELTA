@@ -10,6 +10,8 @@
 // Running it again gives the same result: documents are overwritten and
 // questions that were removed from a file are deleted.
 // "_review" keys are notes for the advisor and are never written.
+// BL-20: a published text needs at least 5 questions (each attempt draws 5),
+// and no alternative may depend on its position (they are shuffled).
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { initializeApp } from 'firebase-admin/app';
@@ -29,6 +31,12 @@ if (emulator) {
 
 const contentDir = new URL('./content/', import.meta.url);
 const readJson = (url) => JSON.parse(readFileSync(url, 'utf8'));
+
+// BL-20: alternatives that only make sense in a fixed place, like "Nenhuma
+// das anteriores" or "As alternativas A e C", can't be shuffled.
+const dependsOnPosition = (option) =>
+  /\b(nenhuma|todas)\s+(as|das)\s+(alternativas\s+)?(anteriores|acima)\b/i.test(option) ||
+  /\balternativas?\s+[A-E]\b/.test(option);
 
 // 1. Read and check everything before writing anything.
 const subjects = readJson(new URL('subjects.json', contentDir));
@@ -51,9 +59,15 @@ for (const subject of subjects) {
       if (!text[field]) problems.push(`${where}: missing "${field}"`);
     }
     if (!['draft', 'published'].includes(text.status)) problems.push(`${where}: status must be draft or published`);
-    text.questions.forEach((q, i) => {
+    // BL-20: every attempt draws 5 questions, so a published text needs at least 5.
+    const count = text.questions?.length ?? 0;
+    if (text.status === 'published' && count < 5) problems.push(`${where}: a published text needs at least 5 questions (it has ${count})`);
+    (text.questions ?? []).forEach((q, i) => {
       if (q.options?.length !== 5) problems.push(`${where}: question ${i + 1} must have 5 alternatives`);
       if (!(q.correctOptionIndex >= 0 && q.correctOptionIndex <= 4)) problems.push(`${where}: question ${i + 1} needs a correct answer from 0 to 4`);
+      // BL-20: the alternatives are shuffled, so none may depend on its position.
+      const fixed = q.options?.find(dependsOnPosition);
+      if (fixed) problems.push(`${where}: question ${i + 1}, "${fixed}" depends on its position, but the alternatives are shuffled`);
     });
     texts.push({ subjectId: subject.id, id, text });
   }
