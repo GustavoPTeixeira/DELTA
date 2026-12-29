@@ -12,6 +12,8 @@
 // "_review" keys are notes for the advisor and are never written.
 // BL-20: a published text needs at least 5 questions (each attempt draws 5),
 // and no alternative may depend on its position (they are shuffled).
+// BL-12: the texts are signed by the DELTA team ('seed'), so no teacher can
+// edit them, and every question must be complete (the app hides the others).
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { initializeApp } from 'firebase-admin/app';
@@ -63,7 +65,9 @@ for (const subject of subjects) {
     const count = text.questions?.length ?? 0;
     if (text.status === 'published' && count < 5) problems.push(`${where}: a published text needs at least 5 questions (it has ${count})`);
     (text.questions ?? []).forEach((q, i) => {
+      if (!q.statement?.trim()) problems.push(`${where}: question ${i + 1} needs a statement`);
       if (q.options?.length !== 5) problems.push(`${where}: question ${i + 1} must have 5 alternatives`);
+      if (q.options?.some((option) => !option?.trim())) problems.push(`${where}: question ${i + 1} has an empty alternative`);
       if (!(q.correctOptionIndex >= 0 && q.correctOptionIndex <= 4)) problems.push(`${where}: question ${i + 1} needs a correct answer from 0 to 4`);
       // BL-20: the alternatives are shuffled, so none may depend on its position.
       const fixed = q.options?.find(dependsOnPosition);
@@ -101,7 +105,9 @@ for (const { subjectId, id, text } of texts) {
     order: text.order,
     status: text.status,
     createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
     createdBy: 'seed',
+    createdByName: 'Equipe DELTA',
   });
 
   const batch = db.batch();

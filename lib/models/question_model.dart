@@ -7,6 +7,8 @@ class QuestionModel {
   final int order;
   final String statement;
   final List<String> options;
+
+  /// 0..4 = A..E. -1 while a draft has no answer marked (BL-12).
   final int correctOptionIndex;
   final String? explanation;
 
@@ -18,6 +20,15 @@ class QuestionModel {
     required this.correctOptionIndex,
     this.explanation,
   });
+
+  /// BL-12: ready for the quiz: a statement, 5 filled alternatives and a
+  /// marked answer. In a draft, a teacher may save a question halfway.
+  bool get isComplete =>
+      statement.trim().isNotEmpty &&
+      options.length == 5 &&
+      options.every((option) => option.trim().isNotEmpty) &&
+      correctOptionIndex >= 0 &&
+      correctOptionIndex < options.length;
 
   /// The same question with the alternatives in the order shown (BL-20).
   /// [shown] lists the original index of each alternative from A to E, so
@@ -51,7 +62,8 @@ class QuestionModel {
       order: (map['order'] as num?)?.toInt() ?? 0,
       statement: map['statement'] as String? ?? '',
       options: List<String>.from(map['options'] as List? ?? []),
-      correctOptionIndex: map['correctOptionIndex'] as int? ?? 0,
+      // Missing means "not marked" (BL-12), never A.
+      correctOptionIndex: map['correctOptionIndex'] as int? ?? -1,
       explanation: map['explanation'] as String?,
     );
   }

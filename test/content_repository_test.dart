@@ -79,4 +79,37 @@ void main() {
       'Questão 3',
     ]);
   });
+
+  test('BL-12: getQuestions leaves out incomplete questions', () async {
+    // A teacher may save a question halfway, and the rules can't check
+    // every question when the text is published.
+    final questions = firestore
+        .collection('subjects')
+        .doc('lingua-portuguesa')
+        .collection('texts')
+        .doc('primeiro')
+        .collection('questions');
+    await questions.doc('q4').set({
+      'order': 4,
+      'statement': 'Questão 4',
+      'options': ['A', 'B', 'C', 'D', 'E'],
+      'correctOptionIndex': -1,
+    });
+    await questions.doc('q5').set({
+      'order': 5,
+      'statement': '',
+      'options': ['A', 'B', 'C', 'D', 'E'],
+      'correctOptionIndex': 0,
+    });
+
+    final shown = await repository.getQuestions(
+      'lingua-portuguesa',
+      'primeiro',
+    );
+    expect(shown.map((q) => q.statement), [
+      'Questão 1',
+      'Questão 2',
+      'Questão 3',
+    ]);
+  });
 }

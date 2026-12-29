@@ -131,7 +131,7 @@ users/{uid}/reading/{subjectId__textId}        (9e, one document per text)
 
 **Known limit:** the rules make each attempt *coherent* (points = right answers × 10, answers = number of questions, server time), but not *honest*: students can read the correct answers, so someone who programs could save "5 de 5". Preventing that needs the server to grade the quiz (a Cloud Function, Blaze plan). Accepted for the TCC pilot.
 
-**Teachers:** for now any approved teacher can read any student's attempts. The classes plan (BL-11) was dropped on 2026-12-18; the new teacher profile will decide who reads what.
+**Teachers:** since BL-12 (12a), only the student reads their attempts; teachers see anonymous statistics per text instead (12f). The classes plan (BL-11) was dropped on 2026-12-18.
 
 **9b notes:** the screens now receive one `StudentServices` (uid + content, progress and reading services), created once by `AuthGate`, instead of separate parameters: the idea Riverpod (BL-06) would automate. The result screen saves the attempt in `initState` without waiting for the server (offline, Firestore queues the write on the device); if the save fails, a warning offers "Tentar novamente". The quiz feedback says "Boa! +10 pontos", using `pointsPerCorrectAnswer`.
 

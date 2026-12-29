@@ -1,4 +1,5 @@
 // Security rules tests for the teacher role (DEL-4 / BL-19).
+// Since BL-12, teachers don't read other users' profiles and nobody uses classes.
 // Run from the project root: npm --prefix firestore_tests test
 
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -9,8 +10,7 @@ import {
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
 import {
-  // Named collectionRef so it isn't confused with the `collection` loop variable below.
-  collection as collectionRef,
+  collection,
   doc,
   getDoc,
   getDocs,
@@ -34,8 +34,8 @@ const profile = (uid, role) => ({
   createdAt: serverTimestamp(),
 });
 
-// Classes are still teacher-only (BL-11). Texts and questions moved under subjects/ in BL-08:
-// their rules are tested in content.test.js.
+// BL-11 was dropped (2026-12-18): there are no classes, so nobody reads or writes them.
+// Texts and questions moved under subjects/ in BL-08: their rules are tested in content.test.js.
 const someClass = { name: 'Turma 9A' };
 
 const db = (uid) => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
@@ -115,23 +115,24 @@ describe('CT04: nobody promotes themselves', () => {
   });
 });
 
-describe('AC3: teacher-only data', () => {
-  for (const collection of ['classes']) {
-    test(`a student cannot write to ${collection}`, async () => {
-      await assertFails(setDoc(doc(db('student'), collection, 'x'), someClass));
-    });
-
-    test(`a pending teacher cannot write to ${collection}`, async () => {
-      await assertFails(setDoc(doc(db('pending'), collection, 'x'), someClass));
-    });
-
-    test(`an approved teacher can write to ${collection}`, async () => {
-      await assertSucceeds(setDoc(doc(db('teacher'), collection, 'x'), someClass));
+describe('BL-11 dropped: nobody uses classes', () => {
+  for (const uid of ['student', 'pending', 'teacher']) {
+    test(`a ${uid} cannot write a class`, async () => {
+      await assertFails(setDoc(doc(db(uid), 'classes', 'x'), someClass));
     });
   }
 
-  test('a teacher can read a student profile', async () => {
-    await assertSucceeds(getDoc(doc(db('teacher'), 'users', 'student')));
+  test('nobody reads classes', async () => {
+    await assertFails(getDoc(doc(db('teacher'), 'classes', 'x')));
+    await assertFails(getDoc(doc(db('student'), 'classes', 'x')));
+  });
+});
+
+describe("BL-12 TC05: nobody reads another user's profile", () => {
+  // Without classes, teachers have no reason to see students' names and e-mails
+  // (LGPD). The names they need are copied into the texts, ratings and reports.
+  test('an approved teacher cannot read a student profile', async () => {
+    await assertFails(getDoc(doc(db('teacher'), 'users', 'student')));
   });
 
   test('a pending teacher cannot read another user profile', async () => {
@@ -141,11 +142,17 @@ describe('AC3: teacher-only data', () => {
   test('a student cannot read another user profile', async () => {
     await assertFails(getDoc(doc(db('student'), 'users', 'teacher')));
   });
+
+  test('everyone still reads their own profile', async () => {
+    for (const uid of ['student', 'pending', 'teacher']) {
+      await assertSucceeds(getDoc(doc(db(uid), 'users', uid)));
+    }
+  });
 });
 
 describe('TC01 / TC02: nobody walks through the user list (BL-02)', () => {
   // limit(1) is the attack from the code evaluation: walking the collection one at a time.
-  const firstUser = (uid) => getDocs(query(collectionRef(db(uid), 'users'), limit(1)));
+  const firstUser = (uid) => getDocs(query(collection(db(uid), 'users'), limit(1)));
 
   test('a visitor cannot list users, not even one at a time', async () => {
     await assertFails(firstUser(null));
@@ -159,12 +166,12 @@ describe('TC01 / TC02: nobody walks through the user list (BL-02)', () => {
     await assertFails(firstUser('pending'));
   });
 
-  test('an approved teacher can list users', async () => {
-    await assertSucceeds(getDocs(collectionRef(db('teacher'), 'users')));
+  test('BL-12 TC05: an approved teacher cannot list users either', async () => {
+    await assertFails(firstUser('teacher'));
   });
 
   test('a visitor cannot list the legacy usuarios collection', async () => {
-    await assertFails(getDocs(query(collectionRef(db(null), 'usuarios'), limit(1))));
+    await assertFails(getDocs(query(collection(db(null), 'usuarios'), limit(1))));
   });
 
   test('a signed-in user cannot read the legacy usuarios collection', async () => {

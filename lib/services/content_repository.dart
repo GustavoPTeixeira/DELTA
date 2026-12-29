@@ -65,6 +65,9 @@ class ContentRepository {
     return TextModel.fromMap(data, doc.id, subjectId);
   }
 
+  /// BL-12: only complete questions. A teacher may save a question halfway
+  /// in a draft, and the rules can't check every question when the text is
+  /// published, so an unfinished one never reaches the student.
   Future<List<QuestionModel>> getQuestions(
     String subjectId,
     String textId,
@@ -76,6 +79,7 @@ class ContentRepository {
         .get();
     return snapshot.docs
         .map((doc) => QuestionModel.fromMap(doc.data(), doc.id))
+        .where((question) => question.isComplete)
         .toList();
   }
 }

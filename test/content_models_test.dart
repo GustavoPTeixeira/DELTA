@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:delta_app/models/question_model.dart';
 import 'package:delta_app/models/subject_model.dart';
 import 'package:delta_app/models/text_model.dart';
@@ -73,6 +74,51 @@ void main() {
       );
       expect(text.toMap(), map);
     });
+
+    test('BL-12: a text in review is not published', () {
+      final text = TextModel.fromMap({...map, 'status': 'in_review'}, 't', 's');
+      expect(text.isPublished, isFalse);
+    });
+
+    group('BL-12: who wrote it and who approved it', () {
+      final updated = DateTime(2026, 12, 20, 10);
+      final reviewed = DateTime(2026, 12, 21, 9);
+      final reviewedMap = {
+        ...map,
+        'createdBy': 'uid-ana',
+        'createdByName': 'Ana',
+        'updatedAt': Timestamp.fromDate(updated),
+        'reviewedBy': 'uid-bia',
+        'reviewedByName': 'Bia',
+        'reviewedAt': Timestamp.fromDate(reviewed),
+      };
+
+      test('reads the author, the reviewer and when', () {
+        final text = TextModel.fromMap(reviewedMap, 't', 's');
+
+        expect(text.createdBy, 'uid-ana');
+        expect(text.createdByName, 'Ana');
+        expect(text.updatedAt, updated);
+        expect(text.reviewedBy, 'uid-bia');
+        expect(text.reviewedByName, 'Bia');
+        expect(text.reviewedAt, reviewed);
+        expect(text.reviewNote, isNull);
+      });
+
+      test('reads the note of "Pedir mudanças"', () {
+        final text = TextModel.fromMap(
+          {...map, 'status': 'draft', 'reviewNote': 'Falta a fonte.'},
+          't',
+          's',
+        );
+        expect(text.reviewNote, 'Falta a fonte.');
+      });
+
+      test('toMap leaves them out: each action writes them', () {
+        final text = TextModel.fromMap(reviewedMap, 't', 's');
+        expect(text.toMap(), map);
+      });
+    });
   });
 
   group('QuestionModel (BL-08)', () {
@@ -115,6 +161,43 @@ void main() {
       expect(shown.correctOptionIndex, 3); // "Pronúncia" is now the D
       expect(shown.id, 'q1');
       expect(shown.statement, 'Por quê?');
+    });
+
+    group('BL-12: a teacher may save a question halfway', () {
+      QuestionModel question({
+        String statement = 'Por quê?',
+        List<String> options = const ['A', 'B', 'C', 'D', 'E'],
+        int correct = 4,
+      }) => QuestionModel(
+        id: 'q1',
+        statement: statement,
+        options: options,
+        correctOptionIndex: correct,
+      );
+
+      test('complete: statement, 5 alternatives and a marked answer', () {
+        expect(question().isComplete, isTrue);
+      });
+
+      test('incomplete: anything missing', () {
+        expect(question(statement: '  ').isComplete, isFalse);
+        expect(question(options: ['A', 'B', '', 'D', 'E']).isComplete, isFalse);
+        final four = question(options: ['A', 'B', 'C', 'D'], correct: 0);
+        expect(four.isComplete, isFalse);
+        expect(question(correct: -1).isComplete, isFalse);
+        expect(question(correct: 5).isComplete, isFalse);
+      });
+
+      test('a missing answer means "not marked", never A', () {
+        final question = QuestionModel.fromMap({
+          'order': 1,
+          'statement': 'Por quê?',
+          'options': ['A', 'B', 'C', 'D', 'E'],
+        }, 'q1');
+
+        expect(question.correctOptionIndex, -1);
+        expect(question.isComplete, isFalse);
+      });
     });
   });
 }

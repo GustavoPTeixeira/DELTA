@@ -33,18 +33,21 @@ service cloud.firestore {
     //   - nome_usuario: string - Legacy username
     //   - email: string - Legacy email
     //
-    // Reading content (BL-08), written only by approved teachers:
+    // Reading content (BL-08). Subjects only through the seed (BL-12); texts and
+    // questions written by approved teachers:
     //   subjects/{subjectId}                    name, order
     //   subjects/{subjectId}/texts/{textId}     title, body, author, source (required),
     //                                           year, sourceUrl, readingTimeMin, order,
-    //                                           status ('draft' | 'published'), createdAt, createdBy
+    //                                           status ('draft' | 'in_review' | 'published'),
+    //                                           createdAt, createdBy, and since BL-12:
+    //                                           createdByName, updatedAt, reviewedBy,
+    //                                           reviewedByName, reviewedAt, reviewNote
     //   .../texts/{textId}/questions/{qId}      order, statement, options (exactly 5),
-    //                                           correctOptionIndex (0..4), explanation (optional)
-    //   Students only see published texts and their questions.
-    //
-    // Collection: classes (Teacher-managed, BL-11; dropped 2026-12-18: no classes, to be removed with the teacher redesign)
-    //   - Read access: authenticated users (students & teachers)
-    //   - Write access: restricted strictly to users with role == 'teacher'
+    //                                           correctOptionIndex (0..4, or -1 in a draft),
+    //                                           explanation (optional)
+    //   Students only see published texts and their questions. BL-12: teachers also
+    //   see texts in review and their own drafts; only the author changes a draft,
+    //   and another teacher reviews it before it's published.
     //
     // ===============================================================
 
@@ -198,42 +201,137 @@ service cloud.firestore {
              reading.updatedAt == request.time;
     }
 
-    // BL-08: a subject card
-    function isValidSubject() {
-      return hasOnlyAllowedFields(['name', 'order']) &&
-             validStringLength('name', 1, 60) &&
-             request.resource.data.order is int;
-    }
-
-    // BL-08: every text credits its author and source (TCC methodology)
+    // BL-08: every text credits its author and source (TCC methodology).
+    // BL-12: a draft may leave them empty while it's being written; a text in
+    // review or published can't.
     function isValidText() {
       return hasOnlyAllowedFields(['title', 'body', 'author', 'source', 'year', 'sourceUrl',
-                                   'readingTimeMin', 'order', 'status', 'createdAt', 'createdBy']) &&
+                                   'readingTimeMin', 'order', 'status', 'createdAt', 'createdBy',
+                                   'createdByName', 'updatedAt', 'reviewedBy', 'reviewedByName',
+                                   'reviewedAt', 'reviewNote']) &&
              hasRequiredFields(['title', 'body', 'author', 'source', 'order', 'status']) &&
-             validStringLength('title', 1, 200) &&
-             validStringLength('body', 1, 50000) &&
-             validStringLength('author', 1, 200) &&
-             validStringLength('source', 1, 200) &&
+             isFilledUnlessDraft('title', 200) &&
+             isFilledUnlessDraft('body', 50000) &&
+             isFilledUnlessDraft('author', 200) &&
+             isFilledUnlessDraft('source', 200) &&
              request.resource.data.order is int &&
-             request.resource.data.status in ['draft', 'published'];
+             request.resource.data.status in ['draft', 'in_review', 'published'];
     }
 
-    // BL-08 / RF5: 5 objective alternatives, exactly one correct (index 0..4 = A..E)
+    // BL-12: a string that may be empty only while the text is a draft
+    function isFilledUnlessDraft(field, maxLen) {
+      return validStringLength(field, 0, maxLen) &&
+             (request.resource.data.status == 'draft' || request.resource.data[field].size() > 0);
+    }
+
+    // BL-12: the signed-in user's profile name. It's copied into what they write,
+    // so other teachers see it without reading anyone's profile.
+    function myName() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name;
+    }
+
+    // BL-12: the signed-in teacher wrote this text
+    function isAuthor() {
+      return resource.data.createdBy == request.auth.uid;
+    }
+
+    // BL-12 "Salvar rascunho" (new text): it starts as a draft, by its author, with
+    // their profile name, at the server's time, and not reviewed yet.
+    function isNewDraft() {
+      let text = request.resource.data;
+      return text.status == 'draft' &&
+             text.createdBy == request.auth.uid &&
+             text.createdByName == myName() &&
+             text.createdAt == request.time &&
+             text.updatedAt == request.time &&
+             !text.keys().hasAny(['reviewedBy', 'reviewedByName', 'reviewedAt', 'reviewNote']);
+    }
+
+    // BL-12 "Salvar rascunho" and "Enviar para revisão": the author changes their
+    // draft and keeps it as a draft or sends it for review. Who wrote it and who
+    // approved it before stay the same; the reviewer's note can only be cleared.
+    function isAuthorSavingDraft() {
+      let text = request.resource.data;
+      return isAuthor() &&
+             resource.data.status == 'draft' &&
+             text.status in ['draft', 'in_review'] &&
+             areImmutableFieldsUnchanged(['createdBy', 'createdByName', 'createdAt',
+                                          'reviewedBy', 'reviewedByName', 'reviewedAt']) &&
+             (!('reviewNote' in text) || text.reviewNote == resource.data.get('reviewNote', null)) &&
+             text.updatedAt == request.time;
+    }
+
+    // BL-12 "Aprovar e publicar" and "Pedir mudanças": another teacher decides on a
+    // text in review, without changing its content. Approving records who and when;
+    // asking for changes sends it back to the author as a draft, with a note.
+    function isReviewDecision() {
+      let text = request.resource.data;
+      let changed = text.diff(resource.data).affectedKeys();
+      return !isAuthor() &&
+             resource.data.status == 'in_review' &&
+             text.updatedAt == request.time &&
+             ((text.status == 'published' &&
+               changed.hasOnly(['status', 'reviewedBy', 'reviewedByName', 'reviewedAt', 'updatedAt']) &&
+               text.reviewedBy == request.auth.uid &&
+               text.reviewedByName == myName() &&
+               text.reviewedAt == request.time) ||
+              (text.status == 'draft' &&
+               changed.hasOnly(['status', 'reviewNote', 'updatedAt']) &&
+               validStringLength('reviewNote', 1, 1000)));
+    }
+
+    // BL-12 "Tirar do ar": the author takes a published text back to draft to change it
+    function isAuthorUnpublishing() {
+      let text = request.resource.data;
+      return isAuthor() &&
+             resource.data.status == 'published' &&
+             text.status == 'draft' &&
+             text.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+             text.updatedAt == request.time;
+    }
+
+    // BL-08 / RF5: 5 objective alternatives, exactly one correct (index 0..4 = A..E).
+    // BL-12: questions are only written while their text is a draft, so they may be
+    // incomplete: empty texts, and -1 while no alternative is marked yet. Before the
+    // text is published, the editor's checklist and the reviewer check them.
     function isValidQuestion() {
+      let q = request.resource.data;
       return hasOnlyAllowedFields(['order', 'statement', 'options', 'correctOptionIndex', 'explanation']) &&
              hasRequiredFields(['order', 'statement', 'options', 'correctOptionIndex']) &&
-             request.resource.data.order is int &&
-             validStringLength('statement', 1, 5000) &&
-             isValidList(request.resource.data.options, 5, 5) &&
-             request.resource.data.correctOptionIndex is int &&
-             request.resource.data.correctOptionIndex >= 0 &&
-             request.resource.data.correctOptionIndex <= 4 &&
+             q.order is int &&
+             validStringLength('statement', 0, 5000) &&
+             isValidList(q.options, 5, 5) &&
+             isAlternative(q.options[0]) && isAlternative(q.options[1]) &&
+             isAlternative(q.options[2]) && isAlternative(q.options[3]) &&
+             isAlternative(q.options[4]) &&
+             q.correctOptionIndex is int &&
+             q.correctOptionIndex >= -1 &&
+             q.correctOptionIndex <= 4 &&
              isValidOptionalString('explanation', 0, 3000);
     }
 
-    // BL-08: questions are visible to students only when their text is published
-    function isPublishedText(subjectId, textId) {
-      return get(/databases/$(database)/documents/subjects/$(subjectId)/texts/$(textId)).data.status == 'published';
+    // BL-12: an alternative is text (it may still be empty in a draft)
+    function isAlternative(option) {
+      return option is string && option.size() <= 1000;
+    }
+
+    // BL-12: where a text's document is, to read it before or after this request
+    function textPath(subjectId, textId) {
+      return /databases/$(database)/documents/subjects/$(subjectId)/texts/$(textId);
+    }
+
+    // BL-08 / BL-12: who sees a text, and so its questions. Everyone signed in sees
+    // published texts; teachers also see texts in review and their own drafts.
+    function canReadText(text) {
+      return isAuthenticated() &&
+             (text.status == 'published' ||
+              (isTeacher() && (text.status != 'draft' || text.createdBy == request.auth.uid)));
+    }
+
+    // BL-12: a draft written by the signed-in user. Only teachers create texts,
+    // so its author is a teacher.
+    function isMyDraft(text) {
+      return text.createdBy == request.auth.uid && text.status == 'draft';
     }
 
     // ===============================================================
@@ -242,12 +340,14 @@ service cloud.firestore {
 
     // Users collection
     match /users/{userId} {
-      // Single-document reads restricted to the profile owner or a teacher.
-      allow get: if isOwner(userId) || isTeacher();
+      // Each user reads only their own profile. BL-12: without classes, teachers
+      // don't see students' names or e-mails (LGPD); the names they need are
+      // copied into the documents they write.
+      allow get: if isOwner(userId);
 
-      // Only approved teachers may list profiles (class management). Since BL-02,
-      // login is by e-mail and usernames live in /usernames, so nobody else needs to.
-      allow list: if isTeacher();
+      // Nobody lists profiles. Since BL-02, login is by e-mail and usernames live
+      // in /usernames; since BL-12, teachers don't need the list either.
+      allow list: if false;
 
       // Self-registration (BL-19): user can only create their own document with role 'student' or 'teacher_pending'.
       allow create: if isOwner(userId) && isValidUserCreate(userId) &&
@@ -263,11 +363,11 @@ service cloud.firestore {
       // Client-side deletion of user profiles is disallowed.
       allow delete: if false;
 
-      // BL-09: the student's quiz history. Approved teachers can read it for
-      // the dashboard (BL-12; the teacher redesign will decide who reads what).
+      // BL-09: the student's quiz history, read only by the student. BL-12:
+      // teachers see anonymous statistics per text instead (12f).
       // Nobody edits or deletes it, so the history stays reliable.
       match /attempts/{attemptId} {
-        allow read: if isOwner(userId) || isTeacher();
+        allow read: if isOwner(userId);
         allow create: if isOwner(userId) && isValidAttempt();
         allow update, delete: if false;
       }
@@ -312,30 +412,40 @@ service cloud.firestore {
     }
 
     // Reading content (BL-08): subjects → texts → questions
+    // BL-12: only the admin writes subjects, with tool/seed_content.mjs (the
+    // Admin SDK skips these rules). Teachers choose one of them.
     match /subjects/{subjectId} {
       allow read: if isAuthenticated();
-      allow create, update: if isTeacher() && isValidSubject();
-      allow delete: if isTeacher();
+      allow write: if false;
 
       match /texts/{textId} {
         // Students only see published texts, so a student's list query must
         // ask for status == 'published' or it's refused as a whole.
-        allow read: if isTeacher() || (isAuthenticated() && resource.data.status == 'published');
-        allow create, update: if isTeacher() && isValidText();
-        allow delete: if isTeacher();
+        // BL-12: teachers also see texts in review and their own drafts, so their
+        // queries ask for createdBy == their uid ("Meus textos") or for
+        // status == 'in_review' ("Para revisar").
+        allow read: if canReadText(resource.data);
 
+        // BL-12: the lifecycle draft → in_review → published (ticket 08)
+        allow create: if isTeacher() && isValidText() && isNewDraft();
+        allow update: if isTeacher() && isValidText() &&
+                         (isAuthorSavingDraft() || isReviewDecision() || isAuthorUnpublishing());
+
+        // BL-12 "Excluir": only the author, and only a draft
+        allow delete: if isTeacher() && isAuthor() && resource.data.status == 'draft';
+
+        // BL-12: questions are seen with their text and change only with it: by its
+        // author, while it's a draft. Writing looks at the text after the batch (it
+        // may be created, or taken off the air, in the same batch); deleting looks at
+        // it before (it may be deleted in the same batch). Each question reads only
+        // its text, so the editor can save many questions in one batch.
         match /questions/{questionId} {
-          allow read: if isTeacher() || (isAuthenticated() && isPublishedText(subjectId, textId));
-          allow create, update: if isTeacher() && isValidQuestion();
-          allow delete: if isTeacher();
+          allow read: if canReadText(get(textPath(subjectId, textId)).data);
+          allow create, update: if isValidQuestion() &&
+                                   isMyDraft(getAfter(textPath(subjectId, textId)).data);
+          allow delete: if isMyDraft(get(textPath(subjectId, textId)).data);
         }
       }
-    }
-
-    // Teacher-managed classes/turmas (AC3: only teachers can write)
-    match /classes/{classId} {
-      allow read: if isAuthenticated();
-      allow write: if isTeacher();
     }
 
     // Default deny for all other paths
