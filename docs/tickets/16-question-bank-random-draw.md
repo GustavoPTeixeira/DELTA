@@ -75,7 +75,7 @@ Decided on 2026-12-18, together with the new teacher profile: each text has a **
 ### 🔨 Status: split into 2 PRs (2026-12-18)
 | PR | Scope | Status |
 |---|---|---|
-| **20a** | `QuizSession.draw` (5 questions, shuffled alternatives, injectable `Random`), `QuestionModel.withOptionOrder`, `AttemptModel.questionIds` + `optionOrders`, rules, the Progresso review with `questionsAsShown`, `StudentServices.newQuiz`, seed checks; question 1's alternative E replaced | 🧪 in review: TC01 ✅ TC02 ✅ TC03 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ (seed, manual); rules deploy and content seed after the merge |
+| **20a** | `QuizSession.draw` (5 questions, shuffled alternatives, injectable `Random`), `QuestionModel.withOptionOrder`, `AttemptModel.questionIds` + `optionOrders`, rules, the Progresso review with `questionsAsShown`, `StudentServices.newQuiz`, seed checks; question 1's alternative E replaced | ✅ #27 (rules deployed and content seeded 2026-12-18): TC01 ✅ TC02 ✅ TC03 ✅ TC04 ✅ TC05 ✅ TC06 ✅ TC07 ✅ TC08 ✅ TC09 ✅ (seed, manual) |
 | 20b | More questions for "Nova língua brasileira" (drafts for the advisor), seeded to production | ⬜ |
 
 **Decisions (2026-12-18):**

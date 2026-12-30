@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 /// A reading text: subjects/{subjectId}/texts/{id} (BL-08, RF4).
 class TextModel {
   final String id;
@@ -16,8 +18,22 @@ class TextModel {
   final int readingTimeMin;
   final int order;
 
-  /// 'draft' or 'published'. Students only see published texts.
+  /// 'draft', 'in_review' or 'published' (BL-12). Students only see
+  /// published texts.
   final String status;
+
+  // BL-12: who wrote the text and who approved it. The names are copied from
+  // the profiles when saving, because teachers can't read other profiles.
+  /// The author's uid, or 'seed' for the texts of the DELTA team.
+  final String? createdBy;
+  final String? createdByName;
+  final DateTime? updatedAt;
+  final String? reviewedBy;
+  final String? reviewedByName;
+  final DateTime? reviewedAt;
+
+  /// "Pedir mudanças": what the reviewer asked the author to change.
+  final String? reviewNote;
 
   const TextModel({
     required this.id,
@@ -31,6 +47,13 @@ class TextModel {
     required this.readingTimeMin,
     required this.order,
     required this.status,
+    this.createdBy,
+    this.createdByName,
+    this.updatedAt,
+    this.reviewedBy,
+    this.reviewedByName,
+    this.reviewedAt,
+    this.reviewNote,
   });
 
   bool get isPublished => status == 'published';
@@ -63,9 +86,18 @@ class TextModel {
       order: (map['order'] as num?)?.toInt() ?? 0,
       // A missing status counts as a draft: never show it to students by mistake.
       status: map['status'] as String? ?? 'draft',
+      createdBy: map['createdBy'] as String?,
+      createdByName: map['createdByName'] as String?,
+      updatedAt: (map['updatedAt'] as Timestamp?)?.toDate(),
+      reviewedBy: map['reviewedBy'] as String?,
+      reviewedByName: map['reviewedByName'] as String?,
+      reviewedAt: (map['reviewedAt'] as Timestamp?)?.toDate(),
+      reviewNote: map['reviewNote'] as String?,
     );
   }
 
+  /// The content the author edits. Who and when are left out: each action
+  /// of the lifecycle writes them, with the server's time (BL-12).
   Map<String, dynamic> toMap() => {
     'title': title,
     'body': body,

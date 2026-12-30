@@ -43,7 +43,7 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 | **0 · Close what's open** | Finish the teacher role and clean up the repo | BL-19, BL-00 | 6 |
 | **1 · Make what exists correct** | RF1 sign-up, RF2 login, RF3 profile work and are safe | BL-05, BL-01, BL-02, BL-03 | 13 |
 | **2 · Student learning loop** | RF4 reading → RF5 quiz → result → progress; 5 random questions per attempt | BL-08, BL-09, BL-20 | 21 |
-| **3 · Teacher** | New teacher profile (2026-12-18): no classes. Teachers **add texts** (with questions) that are open to every student, and **evaluate the texts** in the system | BL-12 (to be refined) | 8 |
+| **3 · Teacher** | New teacher profile (2026-12-18): no classes. Teachers **write texts** (5+ questions) that another teacher reviews before they're open to every student, and **evaluate the texts**: ratings and comments, reports, anonymous statistics | BL-12 (6 PRs, 12a–12f) | 13 |
 | **4 · Safety and compliance** | Minors' privacy, account deletion, test gaps | BL-13, BL-04 | 10 |
 | **🎨 Layout** | New visual identity, usability test, stores | BL-07, BL-10, BL-14 | 16 |
 | *Optional* | Riverpod refactor, only if the plain repositories start to hurt | BL-06 | 8 |
@@ -63,11 +63,11 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 **Phase 2 · Student learning loop**
 - [x] **BL-08:** ✅ models + `ContentRepository` · ✅ content seed (TCC text + 5 questions, in production) · ✅ subjects → texts → reading → quiz (5 × 5) · ✅ quiz unlocks after reading · ✅ result screen with the grade · ✅ rules + tests · ❓ review the questions with the advisor
 - [x] **BL-09:** ✅ 9a data, rules and game math (#22, rules deployed) · ✅ 9b save the result (#23) · ✅ 9c Progresso screen (#24) · ✅ 9d points card, weekly goal, "N de M lidos", chips (#25) · ✅ 9e "Continue lendo" and reading position (#26, rules deployed) · ❓ validate the levels with the advisor
-- [ ] **BL-20:** ⬜ 20a draw 5 questions, shuffle the alternatives, attempt fields, rules, Progresso review, seed checks (in review; rules deploy and content seed after the merge; question 1's "Nenhuma das anteriores" replaced, awaiting the advisor) · ⬜ 20b more questions for the TCC text (with the advisor)
+- [ ] **BL-20:** ✅ 20a draw 5 questions, shuffle the alternatives, attempt fields, rules, Progresso review, seed checks (#27, rules deployed and content seeded; question 1's new alternative E awaits the advisor) · ⬜ 20b more questions for the TCC text (with the advisor)
 
 **Phase 3 · Teacher**
 - [ ] ~~**BL-11:** classes with a join code~~ **dropped 2026-12-18:** there will be no classes; the teacher profile is being redesigned
-- [ ] **BL-12:** dashboard from attempts · text and quiz editor (draft / published) · teachers edit only their own texts
+- [ ] **BL-12:** ✅ redesign validated (2026-12-18, ticket 08) · 🧪 12a text lifecycle, authorship and rules (teachers lose access to students' profiles and attempts; subjects only through the seed; in review, rules deploy and content seed after the merge) · ⬜ 12b Meus textos and the editor (5+ questions, checklist, "Enviar para revisão") · ⬜ 12c Para revisar (approve, request changes) · ⬜ 12d Biblioteca, ratings and comments · ⬜ 12e reports (the text leaves the students at once) · ⬜ 12f anonymous statistics per text
 
 **Phase 4 · Safety and compliance**
 - [ ] **BL-13:** privacy notice · "Excluir minha conta" · no personal data in analytics
@@ -84,14 +84,15 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-20 | Question bank: 5 random questions per attempt (new draw on "Refazer"), shuffled alternatives, attempts store the drawn questions. 2 PRs: 20a code and rules (in review), 20b more questions (with the advisor) | Story | 5 | 2 | BL-09 ✅ | [16](tickets/16-question-bank-random-draw.md) | — |
+| BL-20 | Question bank: 5 random questions per attempt (new draw on "Refazer"), shuffled alternatives, attempts store the drawn questions. 2 PRs: 20a ✅ (#27, rules deployed), 20b more questions (waiting for the advisor) | Story | 5 | 2 | BL-09 ✅ | [16](tickets/16-question-bank-random-draw.md) | — |
+| BL-12 | Teacher profile without classes: write texts, peer review before publishing, ratings and comments, reports, anonymous statistics per text (redesigned and validated 2026-12-18). 6 PRs: 12a data and rules (in review; rules deploy and content seed after the merge), 12b–12f | Story | 13 | 3 | BL-09 ✅, BL-20a ✅ (#27) | [08](tickets/08-teacher-dashboard-content-editor.md) | DEL-11 (absorbs DEL-5, DEL-7, DEL-8) |
 
 ## 🧪 In QA
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
 
-## 📋 Ready — Phase 2
+## 📋 Ready — Phase 3
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
@@ -100,7 +101,6 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 
 | ID | Item | Type | Pts | Phase | Depends on | Ticket | Was (Jira) |
 |---|---|---|---|---|---|---|---|
-| BL-12 | Teacher: add texts and quizzes open to all students, and evaluate the texts in the system (new profile, 2026-12-18; to refine) | Story | 8 | 3 | BL-09, new teacher design | [08](tickets/08-teacher-dashboard-content-editor.md) | DEL-11 (absorbs DEL-5, DEL-7, DEL-8) |
 | BL-13 | Privacy notice and in-app account deletion | Story | 5 | 4 | BL-02 | [13](tickets/13-privacy-account-deletion.md) | — |
 | BL-04 | QA safety net: QuestionScreen and ProfileScreen tests + coverage gate (AuthService tests started in BL-19) | QA | 5 | 4 | BL-01, BL-03 | [09](tickets/09-qa-safety-net.md) | — |
 | BL-07 | Navigation with go_router, DELTA theme and shared components; apply the Screen Board | Story | 8 | 🎨 Layout | Phase 4 | [05](tickets/05-router-theme-validators.md) | DEL-15 |
@@ -113,10 +113,11 @@ Each item has a stable ID (`BL-xx`) used in branch names and commits. Detailed s
 | ID | Item | Why it's here | Was (Jira) |
 |---|---|---|---|
 | BL-11 | ~~Classes: create a class, join code, manage students~~ | **Dropped 2026-12-18:** there will be no classes. The teacher profile is being redesigned (new idea to be discussed) | DEL-6 + DEL-9 |
-| BL-15 | Teachers flag and favorite texts and quizzes | Needs BL-12 and the new teacher design first, and a clear use case | DEL-10 |
+| BL-15 | Teachers favorite texts and quizzes (flagging became the reports in BL-12, 2026-12-18) | Needs BL-12 first, and a clear use case | DEL-10 |
 | BL-16 | Teacher Profile epic (umbrella) | Not an item: DEL-1 groups T0 role (BL-19), T1 content + T2 quizzes (BL-12), T3 classes + T4 students (BL-11, dropped 2026-12-18), T5 grades (BL-12), T6 favorites (BL-15) | DEL-1 |
 | BL-17 | Login with Google | From the TCC's future work; needs a privacy review for minors (BL-13) | — |
 | BL-18 | Class ranking (opt-in, per class only) | From TCC §2.3; only after BL-10 shows students want it | — |
+| BL-21 | Students report a text ("Algo errado neste texto?") | Left out of BL-12 (2026-12-18): teachers report first; letting minors report needs its own design (abuse, who sees the report) | — |
 
 ## ✅ Done
 

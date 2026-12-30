@@ -1,7 +1,8 @@
 // Security rules tests for quiz attempts and the weekly goal (BL-09):
 // users/{uid}/attempts/{attemptId} and users/{uid}.weeklyGoal.
 // Since BL-20 an attempt also stores the drawn questions and the order of
-// the alternatives shown.
+// the alternatives shown. Since BL-12 only the student reads their attempts;
+// teachers see anonymous statistics per text instead (12f).
 // Run from the project root: npm --prefix firestore_tests test
 
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -14,6 +15,7 @@ import {
 import {
   addDoc,
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   getDoc,
@@ -142,8 +144,11 @@ describe('TC08: who reads the history', () => {
     await assertFails(getDoc(doc(db('bia'), 'users/ana/attempts/a1')));
   });
 
-  test('an approved teacher reads them (for the dashboard)', async () => {
-    await assertSucceeds(getDocs(attempts('ana', 'teacher')));
+  test('BL-12 TC05: an approved teacher cannot read them either', async () => {
+    await assertFails(getDocs(attempts('ana', 'teacher')));
+    await assertFails(getDoc(doc(db('teacher'), 'users/ana/attempts/a1')));
+    // Nor everyone's attempts at once, the query a dashboard would need.
+    await assertFails(getDocs(collectionGroup(db('teacher'), 'attempts')));
   });
 
   test('a pending teacher cannot', async () => {
